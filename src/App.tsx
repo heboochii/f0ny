@@ -646,7 +646,7 @@ function ReceiptView({ r, onDrill, onNew, onHome }: { r: R; onDrill: (d: Drill) 
       <h3 className="r-h">The videos</h3>
       <p className="r-count mono">
         {r.counts.totalMatches.toLocaleString('en')} matching {r.counts.totalMatches === 1 ? 'clip' : 'clips'} found · {r.counts.sources} shown from {plural(creatorCount(r), 'creator')}
-        {typeof quoted === 'number' ? ` · ${quoted} read for quotes` : ''}
+        {typeof quoted === 'number' ? (quoted ? ` · ${plural(quoted, 'transcript')} checked` : ' · captions only') : ''}
       </p>
       <ol className="sources">
         {(r.sources as S[]).map((s) => {
