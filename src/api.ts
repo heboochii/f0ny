@@ -16,7 +16,8 @@ export async function fetchReceipt(id: string): Promise<Receipt | null> {
   if (r.status === 404) return null;
   if (!r.ok) throw new Error('Receipt unavailable.');
   const j: any = await r.json();
-  return j.receipt ?? (j.id ? j : null);
+  const receipt = j.receipt ?? (j.id ? j : null);
+  return receipt && j.updated ? { ...receipt, updated: j.updated } : receipt;
 }
 
 export async function postCheck(q: string): Promise<CheckResponse> {

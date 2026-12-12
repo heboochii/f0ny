@@ -1,0 +1,746 @@
+{
+  "id": "beach-canteen",
+  "query": "Is Beach Canteen free to enter, and what’s included?",
+  "subject": "Beach Canteen",
+  "mode": "saved",
+  "createdAt": "2026-12-12T10:45:00.000Z",
+  "counts": {
+    "sources": 19,
+    "creators": 16,
+    "platforms": [
+      "tiktok",
+      "instagram"
+    ],
+    "reuploadsRemoved": 6,
+    "incompleteExcluded": 0,
+    "totalMatches": 54,
+    "quoted": 4,
+    "relevanceExcluded": 0
+  },
+  "sources": [
+    {
+      "id": "cnt_c549ba5eb41a2fb38cb025206f6a",
+      "platform": "instagram",
+      "creatorHandle": "gulfnews",
+      "creatorName": "Gulf News",
+      "creatorFollowers": 1388565,
+      "views": 3587,
+      "likes": 17,
+      "comments": 0,
+      "publishedAt": "2026-12-11T09:46:54.000Z",
+      "url": "https://www.instagram.com/p/DgzcHDMxc8e/",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DgzcHDMxc8e/thumbnail.webp",
+      "caption": "Etisalat Beach Canteen has opened at Nessnass Beach, featuring more than 50 food and beverage concepts alongside entertainment and family activities 🎪\n\nThe event is free to enter and runs until December 27 as part of the Dubai Shopping Festival \n\n#dubai #uae",
+      "disclosed": false,
+      "matchedOn": [
+        "caption",
+        "onScreenText"
+      ],
+      "mention": {
+        "sourceId": "cnt_c549ba5eb41a2fb38cb025206f6a",
+        "field": "caption",
+        "text": "Etisalat Beach Canteen has opened at Nessnass Beach, featuring more than 50 food and beverage concepts alongside entertainment and family activities 🎪"
+      },
+      "label": "2026 edition"
+    },
+    {
+      "id": "cnt_157fe680b09717ebde0e1b18ab12",
+      "platform": "instagram",
+      "creatorHandle": "whatsondubai",
+      "creatorName": "What's On Dubai",
+      "creatorFollowers": 590046,
+      "views": 18242,
+      "likes": 165,
+      "comments": 8,
+      "publishedAt": "2026-12-11T04:49:43.000Z",
+      "url": "https://www.instagram.com/p/Dgy6DmOoddb/",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/Dgy6DmOoddb/thumbnail.webp",
+      "caption": "Beach days, but make them a whole lot more interesting. Etisalat Beach Canteen is back with a major upgrade, bringing international bites, cute little DIY projects, vintage finds, fun challenges and plenty to keep you busy. Round up your friends, bring the kids or just come for the food. Either way, you’ll want to make a day of it 🌊⛱️\n\n📍Nessnass Beach, Jumeira",
+      "disclosed": false,
+      "matchedOn": [
+        "caption",
+        "onScreenText"
+      ],
+      "mention": {
+        "sourceId": "cnt_157fe680b09717ebde0e1b18ab12",
+        "field": "caption",
+        "text": "Etisalat Beach Canteen is back with a major upgrade, bringing international bites, cute little DIY projects, vintage finds, fun challenges and plenty to keep you busy."
+      },
+      "label": "2026 edition"
+    },
+    {
+      "id": "cnt_3eb518f1c866b031aec4bf2876d4",
+      "platform": "instagram",
+      "creatorHandle": "dubai0006",
+      "creatorName": "Dubai0006 || Content Creator",
+      "creatorFollowers": 1218314,
+      "views": 20393,
+      "likes": 195,
+      "comments": 8,
+      "publishedAt": "2026-12-10T16:25:03.000Z",
+      "url": "https://www.instagram.com/p/DgxkyxONmUt/",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DgxkyxONmUt/thumbnail.webp",
+      "caption": "Reopening of Beach Canteen ✨🔥 عودة كانتين الشاطئ في جميرا \n-\n📍 @beachcanteenofficial || @dubaifestivals \n-\n#dubai #mydsf #دبي",
+      "disclosed": false,
+      "matchedOn": [
+        "caption",
+        "onScreenText"
+      ],
+      "mention": {
+        "sourceId": "cnt_3eb518f1c866b031aec4bf2876d4",
+        "field": "caption",
+        "text": "Reopening of Beach Canteen ✨🔥 عودة كانتين الشاطئ في جميرا"
+      },
+      "label": "2026 edition"
+    },
+    {
+      "id": "cnt_10084669aa58c4a59550d2ccb50d",
+      "platform": "instagram",
+      "creatorHandle": "curlytalesme",
+      "creatorName": "Curly Tales Middle East | A Fork Media Group Co.",
+      "creatorFollowers": 412950,
+      "views": 15588,
+      "likes": 180,
+      "comments": 10,
+      "publishedAt": "2026-12-10T15:44:44.000Z",
+      "url": "https://www.instagram.com/p/DgxgQdqRI5_/",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DgxgQdqRI5_/thumbnail.webp",
+      "caption": "#CTDiscovery Dubai’s Beach Canteen Is BACK and Entry Is FREE! 🌊🎉\n\nOver 50 food and drink spots, viral food concepts, sweet treats and stunning beachside views — Etisalat Beach Canteen is back at Nessnass Beach!\n\nGet ready for sunset sessions, live music, chef-led workshops and fun activities for kids. Whether you’re planning a family day out or looking for your next weekend plan, there’s plenty to explore. \n\nHappening from 10 to 27 December.\n\n📍 Nessnass Beach, Jumeirah\n\n(Free events Dubai, food festival, Etisalat Beach Canteen, Nessnass Beach, beachside restaurants, food festival Dubai, food stalls, viral food, things to do in Dubai, kids activities, weekend plans, Dubai Shopping Festival, beach activities)\n\n#Dubai #BeachCanteen #DubaiEvents #Explore",
+      "disclosed": false,
+      "matchedOn": [
+        "caption",
+        "hashtag"
+      ],
+      "mention": {
+        "sourceId": "cnt_10084669aa58c4a59550d2ccb50d",
+        "field": "caption",
+        "text": "#CTDiscovery Dubai’s Beach Canteen Is BACK and Entry Is FREE!"
+      },
+      "label": "2026 edition"
+    },
+    {
+      "id": "cnt_43f3c2af2d184896fd623059bc77",
+      "platform": "tiktok",
+      "creatorHandle": "xdxxk",
+      "creatorName": "xdxxk",
+      "creatorFollowers": 33597,
+      "views": 7590,
+      "likes": 136,
+      "comments": 1,
+      "publishedAt": "2026-12-10T14:56:28.000Z",
+      "url": "https://www.tiktok.com/@xdxxk/video/7717689351710182657",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/tiktok/7717689351710182657/thumbnail.webp",
+      "caption": "⁨\tانطلاق مهرجان اتصالات بيتش كانتين على شاطئ جميرا المفتوح في دبي، والذي يجمع مجموعة متنوعة من المطاعم والكوفيات والفعاليات الترفيهية وسط أجواء شتوية وشاطئية جميلة تناسب جميع أفراد العائلة. 📍 شاطئ جميرا المفتوح ، دبي 📅 من 10 إلى 27 ديسمبر 2026 🎟️ الدخول مجاني #dubai #beachcanteen #jumeirahbeach #جميرا⁩",
+      "disclosed": false,
+      "matchedOn": [
+        "caption",
+        "hashtag",
+        "onScreenText"
+      ],
+      "mention": {
+        "sourceId": "cnt_43f3c2af2d184896fd623059bc77",
+        "field": "caption",
+        "text": "📍 شاطئ جميرا المفتوح ، دبي 📅 من 10 إلى 27 ديسمبر 2026 🎟️ الدخول مجاني #dubai #beachcanteen #jumeirahbeach #جميرا⁩"
+      },
+      "label": "2026 edition"
+    },
+    {
+      "id": "cnt_21060ea2dd0cf1093096a59f60c7",
+      "platform": "instagram",
+      "creatorHandle": "gulfbuzz",
+      "creatorName": "Gulf Buzz",
+      "creatorFollowers": 478920,
+      "views": 15871,
+      "likes": 126,
+      "comments": 5,
+      "publishedAt": "2026-12-10T14:55:19.000Z",
+      "url": "https://www.instagram.com/p/DgxaFK3oEmj/",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DgxaFK3oEmj/thumbnail.webp",
+      "caption": "A Slice Of Brooklyn Has Made Its Way To Dubai! 🍕\n\nL’Industrie Pizzeria Is Bringing Its Famous New York-Style Pizza Slices To Beach Canteen. Expect Iconic Flavours, Big Slices And A Taste Of Brooklyn Right Here In Dubai!\n\n📍 L’Industrie Pizzeria, Beach Canteen\n\n#LIndustriePizzeria #BeachCanteen #DubaiFoodies #DubaiEats #GulfBuzz\n\n[LIndustrie Pizzeria Dubai, Brooklyn pizza Dubai, New York style pizza, Beach Canteen food spots, Dubai pizza]",
+      "disclosed": false,
+      "matchedOn": [
+        "caption",
+        "hashtag",
+        "onScreenText"
+      ],
+      "mention": {
+        "sourceId": "cnt_21060ea2dd0cf1093096a59f60c7",
+        "field": "caption",
+        "text": "L’Industrie Pizzeria Is Bringing Its Famous New York-Style Pizza Slices To Beach Canteen."
+      },
+      "label": "2026 edition"
+    },
+    {
+      "id": "cnt_1d111384bb4312c7136548c67284",
+      "platform": "instagram",
+      "creatorHandle": "gulfbuzz",
+      "creatorName": "Gulf Buzz",
+      "creatorFollowers": 478920,
+      "views": 25215,
+      "likes": 319,
+      "comments": 7,
+      "publishedAt": "2026-12-10T13:44:22.000Z",
+      "url": "https://www.instagram.com/p/DgxSeu5o2jj/",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DgxSeu5o2jj/thumbnail.webp",
+      "caption": "Beach Canteen Is Back With Free Entry And Plenty To Explore! 🌊\n\nDiscover Over 50 Food Spots Featuring Homegrown Favourites And International Brands, Alongside Live Entertainment, Cooking Workshops And Activities For The Whole Family.\n\n📅 December 10–27, 2026\n📍 Beach Canteen, Nessnass Beach, Jumeirah\n\n#DubaiBeachCanteen #DubaiEvents #DubaiFoodies #ThingsToDoInDubai #GulfBuzz\n\n[Beach Canteen 2026, free events in Dubai, Nessnass Beach, Dubai food festival, family activities Dubai]",
+      "disclosed": false,
+      "matchedOn": [
+        "caption",
+        "onScreenText"
+      ],
+      "mention": {
+        "sourceId": "cnt_1d111384bb4312c7136548c67284",
+        "field": "caption",
+        "text": "Beach Canteen Is Back With Free Entry And Plenty To Explore!"
+      },
+      "label": "2026 edition"
+    },
+    {
+      "id": "cnt_2288417e2faf5a9d593526edc544",
+      "platform": "instagram",
+      "creatorHandle": "retropia.ae",
+      "creatorName": "Retropia AE",
+      "creatorFollowers": 17618,
+      "views": 1835,
+      "likes": 16,
+      "comments": 0,
+      "publishedAt": "2026-12-10T13:37:52.000Z",
+      "url": "https://www.instagram.com/p/DgxRckgNXDx/",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DgxRckgNXDx/thumbnail.webp",
+      "caption": "Doors open!  @beachcanteenofficial \nCome join us till the 27 of December. \nOpen from 4 till midnight\nNesnass beach Jumeirah\n#Makingcamerascoolagain",
+      "disclosed": false,
+      "matchedOn": [
+        "caption"
+      ],
+      "mention": {
+        "sourceId": "cnt_2288417e2faf5a9d593526edc544",
+        "field": "caption",
+        "text": "@beachcanteenofficial"
+      },
+      "label": "2026 edition"
+    },
+    {
+      "id": "cnt_e88ea72d31aa9c9dda57e591cce0",
+      "platform": "instagram",
+      "creatorHandle": "urbanmarketconcept",
+      "creatorName": "Urban Market Concept",
+      "creatorFollowers": 39869,
+      "views": 5604,
+      "likes": 87,
+      "comments": 3,
+      "publishedAt": "2026-12-10T11:48:37.000Z",
+      "url": "https://www.instagram.com/p/DgxE_-Kt5Fl/",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DgxE_-Kt5Fl/thumbnail.webp",
+      "caption": "Doors are OPEN and we’re ready to help you shop!!\n\n@beachcanteenofficial 2026 LET’S GO 🎅🏼🛍️\n10-27 December || 4-10PM daily",
+      "disclosed": false,
+      "matchedOn": [
+        "caption"
+      ],
+      "mention": {
+        "sourceId": "cnt_e88ea72d31aa9c9dda57e591cce0",
+        "field": "caption",
+        "text": "@beachcanteenofficial 2026 LET’S GO 🎅🏼🛍️"
+      },
+      "label": "2026 edition"
+    },
+    {
+      "id": "cnt_e3160bd30a858ceb72c027c4d6db",
+      "platform": "tiktok",
+      "creatorHandle": "allsoppandallsopp",
+      "creatorName": "Allsopp & Allsopp",
+      "creatorFollowers": 5710,
+      "views": 689,
+      "likes": 15,
+      "comments": 0,
+      "publishedAt": "2026-12-10T11:47:11.000Z",
+      "url": "https://www.tiktok.com/@allsoppandallsopp/video/7717640539725679879",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/tiktok/7717640539725679879/thumbnail.webp",
+      "caption": "Free things to do in Dubai this weekend, 11 to 13 December, during Dubai Shopping Festival. Beach Canteen opens on Nessnass Beach, Jumeirah, with more than 50 food spots and free entry until 27 December. On Sunday 13 December, the free Sunset Sessions concerts begin at Beach Canteen. The IMAGINE water, fire and light show runs daily at 7:45pm and 9pm at Festival Bay, Dubai Festival City Mall, and the DSF Light Show drone displays light up The Beach, JBR at 8pm and 10pm every night. Save this for the weekend and tell us in the comments which one you are going to first. Follow Allsopp & Allsopp for a new Dubai weekend map every week. #thingstodoindubai #dubaishoppingfestival #dsf #freethingstodoindubai #dubaiweekend #beachcanteen #dubaievents #dubai",
+      "disclosed": false,
+      "matchedOn": [
+        "caption",
+        "hashtag"
+      ],
+      "mention": {
+        "sourceId": "cnt_e3160bd30a858ceb72c027c4d6db",
+        "field": "caption",
+        "text": "Beach Canteen opens on Nessnass Beach, Jumeirah, with more than 50 food spots and free entry until 27 December."
+      },
+      "label": "2026 edition"
+    },
+    {
+      "id": "cnt_9e0931563c80776004c7e03fc9da",
+      "platform": "tiktok",
+      "creatorHandle": "adabisness",
+      "creatorName": "AdaBisness",
+      "creatorFollowers": 13876,
+      "views": 251,
+      "likes": 8,
+      "comments": 1,
+      "publishedAt": "2026-12-10T03:37:54.000Z",
+      "url": "https://www.tiktok.com/@adabisness/video/7717514490316770581",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/tiktok/7717514490316770581/thumbnail.webp",
+      "caption": "cause I gotta bring them to our Dubai ladies 💋 where you can find these pieces? 📍Beach Canteen at Nessnass Beach 📍@bouncebackvol.1vintageclothing booth 📅 Dec 10 - 17 🎟️FREE Entrance See you ladies!! more collections ahead 😘 #vintage #thrifting #thriftdubai #y2k #y2kbags",
+      "disclosed": false,
+      "matchedOn": [
+        "caption"
+      ],
+      "mention": {
+        "sourceId": "cnt_9e0931563c80776004c7e03fc9da",
+        "field": "caption",
+        "text": "📍Beach Canteen at Nessnass Beach 📍@bouncebackvol.1vintageclothing booth 📅 Dec 10 - 17 🎟️FREE Entrance See you ladies!!"
+      },
+      "label": "2026 edition"
+    },
+    {
+      "id": "cnt_b73487652753bf4770c4a406a553",
+      "platform": "instagram",
+      "creatorHandle": "kbeautyarabia",
+      "creatorName": "K-Beauty Arabia | Korean Beauty Products",
+      "creatorFollowers": 73352,
+      "views": 16438,
+      "likes": 253,
+      "comments": 14,
+      "publishedAt": "2026-12-09T16:08:41.000Z",
+      "url": "https://www.instagram.com/p/Dgu98N8NXzJ/",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/Dgu98N8NXzJ/thumbnail.webp",
+      "caption": "Matcha + Dessert + K-Beauty = our new favourite pairing 🍓🍵\nWe’ve teamed up with Gato to turn Etisalat Beach Canteen into your new sunset spot.\n\nOrder the duo:\n🍓Limited-edition Strawberry Blush Mochi Cheesecake\n🥑 Avocado Blush Matcha\n…and unlock an exclusive KBA pink goodie bag 🎀\n\n📍 Etisalat Beach Canteen, Sunset Beach, Jumeirah\n📅 10–27 December\n🕓 4 PM to midnight\n\nStrawberry or matcha, which one would you try first? 👇\n\n-\n\nماتشا + حلى + جمال كوري = توليفتنا المفضلة الجديدة 🍓🍵\nتعاونّا مع Gato لنحوّل اتصالات بيتش كانتين إلى وجهتكم الجديدة وقت الغروب.\n\nاطلبوا الثنائي:\n🍓 ستروبيري بلاش موتشي تشيز كيك بإصدار محدود\n🥑 أفوكادو بلاش ماتشا\n…واحصلوا على حقيبة هدايا KBA الوردية الحصرية 🎀\n\n📍 اتصالات بيتش كانتين، شاطئ الغروب، جميرا\n📅 10–27 ديسمبر\n🕓 من 4 مساءً حتى منتصف الليل\n\nالفراولة أو الماتشا، أي واحد بتجربونه أول؟ 👇",
+      "disclosed": false,
+      "matchedOn": [
+        "caption",
+        "onScreenText"
+      ],
+      "mention": {
+        "sourceId": "cnt_b73487652753bf4770c4a406a553",
+        "field": "caption",
+        "text": "We’ve teamed up with Gato to turn Etisalat Beach Canteen into your new sunset spot."
+      },
+      "label": "2026 edition"
+    },
+    {
+      "id": "cnt_17fbc8060a2fc6c484201a58e456",
+      "platform": "instagram",
+      "creatorHandle": "drinkhalapop",
+      "creatorName": "HalaPop Prebiotic Soda",
+      "creatorFollowers": 9551,
+      "views": 1905,
+      "likes": 50,
+      "comments": 12,
+      "publishedAt": "2026-12-09T14:27:55.000Z",
+      "url": "https://www.instagram.com/p/DguyGuqIMTk/",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DguyGuqIMTk/thumbnail.webp",
+      "caption": "NERO GOES POP!💗☕️🥤\nYour coffee break just got a whole lot more POP!👀✨\n\nMeet our two limited-edition creations with @caffenerouae \n🍓 Strawberry Vanilla Matcha\n🌺 Pomegranate Hibiscus Espresso\n\nCatch us at Beach Canteen from December 10–27! Plus, HalaPop and our limited-edition drinks will be available at Caffè Nero stores throughout December!💕\n\nTwo brands. Two drinks. A whole lot of POP!✨",
+      "disclosed": false,
+      "matchedOn": [
+        "caption"
+      ],
+      "mention": {
+        "sourceId": "cnt_17fbc8060a2fc6c484201a58e456",
+        "field": "caption",
+        "text": "Catch us at Beach Canteen from December 10–27!"
+      },
+      "label": "2026 edition"
+    },
+    {
+      "id": "cnt_45de6d01c1d0833f301d1307c49e",
+      "platform": "instagram",
+      "creatorHandle": "cupbopuae",
+      "creatorName": "Cupbop UAE",
+      "creatorFollowers": 6941,
+      "views": 710,
+      "likes": 18,
+      "comments": 1,
+      "publishedAt": "2026-12-09T08:14:15.000Z",
+      "url": "https://www.instagram.com/p/DguH6CtIAY2/",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DguH6CtIAY2/thumbnail.webp",
+      "caption": "See you tomorrow, beach people! 👋🌊\n\nOur yellow truck is rolling into Beach Canteen on Sunset Beach, bringing Korean BBQ in a Cup to the sand 🚚💛\n\n📍 Beach Canteen, Sunset Beach, Dubai\n 🗓️ 10–27 December\n\n#CupBopUAE #CupBop #KoreanBBQInACup #ShakeItUp #KoreanCravings BeachCanteen",
+      "disclosed": false,
+      "matchedOn": [
+        "caption"
+      ],
+      "mention": {
+        "sourceId": "cnt_45de6d01c1d0833f301d1307c49e",
+        "field": "caption",
+        "text": "Our yellow truck is rolling into Beach Canteen on Sunset Beach, bringing Korean BBQ in a Cup to the sand 🚚💛"
+      },
+      "label": "2026 edition"
+    },
+    {
+      "id": "cnt_b2dbef860879a7ab24311ba63c6d",
+      "platform": "tiktok",
+      "creatorHandle": "cbduae",
+      "creatorName": "CBD",
+      "creatorFollowers": 9347,
+      "views": 382100,
+      "likes": 123,
+      "comments": 1,
+      "publishedAt": "2026-12-09T08:04:18.000Z",
+      "url": "https://www.tiktok.com/@cbduae/video/7717204668727758088",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/tiktok/7717204668727758088/thumbnail.webp",
+      "caption": "Big ideas start young! 💡 Got a young entrepreneur at home? If your child is aged 6–14 and has a creative business idea, here's an opportunity for them to take the spotlight! Bring your child to the Young Entrepreneurs Mini Pitch Challenge at the CBD booth during Beach Canteen, where young minds can share their ideas, showcase their creativity and build confidence in a fun and encouraging environment. From clever inventions to imaginative business concepts, every great idea starts somewhere. Every weekday 6:00 – 7:00 pm 10–27 December Beach Canteen, Kite Beach, behind Sunset Mall, Dubai Give your little entrepreneur a chance to shine! #CBDUAE #BackingYourGrowth #BeachCanteen #YoungEntrepreneurs #DubaiEvents الأفكار الكبيرة تبدأ من سنّ صغيرة 💡 هل لديكم رائد أعمال صغير في العائلة؟ ‎إذا كان طفلكم يتراوح عمره بين 6 و 14 عاماً ولديه فكرة مشروع مبتكرة، فهذه فرصته للتألق وإبراز مواهبه شجّعوا أطفالكم على المشاركة في تحدي روّاد الأعمال الصغار في جناح CBD ضمن فعاليات بيتش كانتين حيث يمكنهم عرض أفكارهم وإبراز قدراتهم الإبداعية وتعزيز ثقتهم بأنفسهم في أجواء ممتعة ومحفّزة من الاختراعات المبتكرة إلى أفكار المشاريع الإبداعية، لكل فكرة مبتكرة بداية خلال أيام الأسبوع، من الساعة 6:00 إلى 7:00 مساءً 10 – 27 ديسمبر 2026 بيتش كانتين، كايت بيتش، خلف سنست مول، دبي امنحوا روّاد الأعمال الصغار فرصة للتألق!",
+      "disclosed": false,
+      "matchedOn": [
+        "caption",
+        "hashtag",
+        "onScreenText"
+      ],
+      "mention": {
+        "sourceId": "cnt_b2dbef860879a7ab24311ba63c6d",
+        "field": "caption",
+        "text": "Bring your child to the Young Entrepreneurs Mini Pitch Challenge at the CBD booth during Beach Canteen, where young minds can share their ideas, showcase their creativity and build confidence in a fun and encouraging environment."
+      },
+      "label": "2026 edition"
+    },
+    {
+      "id": "cnt_9a66c87fc9190055de2fc4c8fe81",
+      "platform": "tiktok",
+      "creatorHandle": "cbduae",
+      "creatorName": "CBD",
+      "creatorFollowers": 9347,
+      "views": 377900,
+      "likes": 145,
+      "comments": 0,
+      "publishedAt": "2026-12-08T14:15:02.000Z",
+      "url": "https://www.tiktok.com/@cbduae/video/7716936489396866324",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/tiktok/7716936489396866324/thumbnail.webp",
+      "caption": "Ready for some family fun? Join CBD at the Beach Canteen from 10 to 27 December for exciting activities, friendly competitions and plenty of surprises for the whole family! Family power! Put your family’s knowledge to test in the CBD Family Finance Face-Off! Team up with your child to guess the most popular answers to fun questions about money, saving and everyday life, and compete against other families for exciting prizes every weekend from 6:00 to 7:00 pm.   Got a young entrepreneur at home? If your child is aged 6–14, bring them along for our Young Entrepreneurs Mini Pitch Challenge, where they can share their creative business ideas and take the spotlight every weekday 6:00 – 7:00 pm. Plus, enjoy interactive games, exciting prizes, giveaways and sweet treats along the way. Bring your family, join the fun and create some great memories with CBD. 10–27 December 2026 Beach Canteen, Kite Beach, behind Sunset Mall, Dubai #CBDUAE #BackingYourGrowth #BeachCanteen #DubaiEvents #FamilyFun ‎هل أنتم مستعدون لأوقات مليئة بالمرح مع العائلة؟ ‎انضموا إلى CBD في بيتش كانتين من 10 إلى 27 ديسمبر واستمتعوا بأنشطة تفاعلية ومسابقات شيّقة والعديد من المفاجآت لجميع أفراد العائلة! ‎بروح الفريق العائلي! اختبروا معلوماتكم في تحدي الثقافة المالية للعائلات. شكّلوا فريقاً مع أطفالكم وخمّنوا الإجابات الأكثر شيوعاً على مجموعة من الأسئلة الممتعة حول المال والادخار والحياة اليومية وتنافسوا مع العائلات الأخرى للفوز بجوائز مميزة، كل عطلة نهاية أسبوع من الساعة 6:00 إلى 7:00 مساءً ‎هل لديكم رائد أعمال صغير في العائلة؟ إذا كانت أعمار أطفالكم تتراوح بين 6 و 14 عاماً، شجّعوهم على المشاركة في تحدي روّاد الأعمال الصغار حيث تتاح لهم الفرصة لعرض أفكار مشاريعهم المبتكرة والتألق أمام الجمهور خلال أيام الأسبوع من الساعة 6:00 إلى 7:00 مساءً ‎كما تنتظركم مجموعة من الألعاب التفاعلية والجوائز المميزة والهدايا المشروبات اللذيذة ‎اصطحبوا عائلاتكم وشاركونا أجواء المرح واصنعوا ذكريات جميلة مع CBD ‎10 – 27 ديسمبر 2026 ‎بيتش كانتين، كايت بيتش، خلف سنست مول، دبي",
+      "disclosed": false,
+      "matchedOn": [
+        "caption",
+        "transcript",
+        "hashtag",
+        "onScreenText"
+      ],
+      "mention": {
+        "sourceId": "cnt_9a66c87fc9190055de2fc4c8fe81",
+        "field": "caption",
+        "text": "Join CBD at the Beach Canteen from 10 to 27 December for exciting activities, friendly competitions and plenty of surprises for the whole family!"
+      },
+      "label": "2026 edition"
+    },
+    {
+      "id": "cnt_329464a0e12e8c15aa0cfb003f43",
+      "platform": "instagram",
+      "creatorHandle": "spacetoon",
+      "creatorName": "Spacetoon | سبيستون",
+      "creatorFollowers": 4181652,
+      "views": 36542,
+      "likes": 150,
+      "comments": 1,
+      "publishedAt": "2026-12-02T17:17:00.000Z",
+      "url": "https://www.instagram.com/p/DgdEJjhSNkL/",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DgdEJjhSNkL/thumbnail.webp",
+      "caption": "اكتشفوا، والعبوا، ودعوا المرح يقود مغامرتكم مع بلووي 💙\n\nمن اللحظات العفوية إلى الضحكات التي لا تنتهي، هناك الكثير من المرح بانتظاركم. تعالوا واصنعوا لحظاتكم الخاصة مع بلووي في كانتين الشاطئ.🤗\n\nExplore, play, and let the fun take over with Bluey! 💙\n\nFrom playful moments to big smiles, there's always something to enjoy. Come make your own Bluey memories at Beach Canteen🤗",
+      "disclosed": false,
+      "matchedOn": [
+        "caption",
+        "onScreenText"
+      ],
+      "mention": {
+        "sourceId": "cnt_329464a0e12e8c15aa0cfb003f43",
+        "field": "caption",
+        "text": "Come make your own Bluey memories at Beach Canteen🤗"
+      },
+      "label": "2026 edition"
+    },
+    {
+      "id": "cnt_68ffed52e6104e3b48de2c591583",
+      "platform": "instagram",
+      "creatorHandle": "spacetoon",
+      "creatorName": "Spacetoon | سبيستون",
+      "creatorFollowers": 4181652,
+      "views": 35502,
+      "likes": 155,
+      "comments": 5,
+      "publishedAt": "2026-12-01T17:15:02.000Z",
+      "url": "https://www.instagram.com/p/Dgafd7uhWYj/",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/Dgafd7uhWYj/thumbnail.webp",
+      "caption": "ثلاث أنشطة ، وعالم واحد مليء بالمرح والمغامرة والاكتشاف مع بلووي! 💙\n\nكل هذه اللحظات بانتظاركم في كانتين الشاطئ، من 10 إلى 27 ديسمبر، على شاطئ نسناس، جميرا، دبي.🥰\nThree activities, and one world full of fun, adventure, and discovery with Bluey! 💙\n\nAll these moments await you at Beach Canteen, from December 10th to 27th, at Nessnass Beach, Jumeirah, Dubai. 🥰",
+      "disclosed": false,
+      "matchedOn": [
+        "caption",
+        "onScreenText"
+      ],
+      "mention": {
+        "sourceId": "cnt_68ffed52e6104e3b48de2c591583",
+        "field": "caption",
+        "text": "All these moments await you at Beach Canteen, from December 10th to 27th, at Nessnass Beach, Jumeirah, Dubai."
+      },
+      "label": "2026 edition"
+    },
+    {
+      "id": "cnt_25a87786c24d01f630fdd47e1ab7",
+      "platform": "instagram",
+      "creatorHandle": "dubai_calendar",
+      "creatorName": "Dubai Calendar",
+      "creatorFollowers": 571175,
+      "views": 2589,
+      "likes": 9,
+      "comments": 3,
+      "publishedAt": "2026-11-30T17:43:42.000Z",
+      "url": "https://www.instagram.com/p/DgX997TM4bq/",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DgX997TM4bq/thumbnail.webp",
+      "caption": "Time for winter sunshine! \n\nDiscover more than 50 F&B offerings, enjoy entertainment, and have some family fun at the etisalat Beach Canteen! This culinary beach experience is not to miss! \n\n👉 Get more info at the link in bio. \n\n📍 Sunset Beach Jumeirah\n🗓️ 10-27 December",
+      "disclosed": false,
+      "matchedOn": [
+        "caption",
+        "onScreenText"
+      ],
+      "mention": {
+        "sourceId": "cnt_25a87786c24d01f630fdd47e1ab7",
+        "field": "caption",
+        "text": "Discover more than 50 F&B offerings, enjoy entertainment, and have some family fun at the etisalat Beach Canteen!"
+      },
+      "label": "2026 edition"
+    }
+  ],
+  "codes": [],
+  "findings": [
+    {
+      "id": "promotion",
+      "kind": "promotion",
+      "label": "Selling something",
+      "excerpts": [
+        {
+          "sourceId": "cnt_25a87786c24d01f630fdd47e1ab7",
+          "field": "caption",
+          "text": "👉 Get more info at the link in bio."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "Searched captions for “beach canteen” in any word order, the Arabic كانتين الشاطئ, #beachcanteen, #beachcanteen2026, #beachcanteendubai, the @beachcanteenofficial account, and speech and on-screen text. Videos only.",
+    "Every clip here was posted between 30 Nov and 11 Dec 2026, so all are about the 2026 edition (10–27 Dec).",
+    "Older editions: none of the 12 most-viewed matches posted before mid-November 2026 was about Beach Canteen, so none are shown.",
+    "Spoken words were read for 4 videos. The rest are quoted from their captions."
+  ],
+  "creditsSpent": 202,
+  "takeaways": [
+    {
+      "id": "entry",
+      "tone": "deal",
+      "kicker": "Entry · 2026 edition · 10–27 Dec",
+      "headline": "Free to enter, say six creators",
+      "detail": "Gulf News, Curly Tales, Gulf Buzz, Allsopp & Allsopp and two smaller accounts all say entry is free. None of them says the food is free.",
+      "code": null,
+      "highlight": [
+        "free to enter",
+        "Entry Is FREE",
+        "Free Entry",
+        "free entry",
+        "FREE Entrance",
+        "الدخول مجاني"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_c549ba5eb41a2fb38cb025206f6a",
+          "field": "caption",
+          "text": "The event is free to enter and runs until December 27 as part of the Dubai Shopping Festival"
+        },
+        {
+          "sourceId": "cnt_10084669aa58c4a59550d2ccb50d",
+          "field": "caption",
+          "text": "Dubai’s Beach Canteen Is BACK and Entry Is FREE!"
+        },
+        {
+          "sourceId": "cnt_1d111384bb4312c7136548c67284",
+          "field": "caption",
+          "text": "Beach Canteen Is Back With Free Entry And Plenty To Explore!"
+        },
+        {
+          "sourceId": "cnt_e3160bd30a858ceb72c027c4d6db",
+          "field": "caption",
+          "text": "Beach Canteen opens on Nessnass Beach, Jumeirah, with more than 50 food spots and free entry until 27 December."
+        },
+        {
+          "sourceId": "cnt_43f3c2af2d184896fd623059bc77",
+          "field": "caption",
+          "text": "🎟️ الدخول مجاني"
+        },
+        {
+          "sourceId": "cnt_9e0931563c80776004c7e03fc9da",
+          "field": "caption",
+          "text": "🎟️FREE Entrance"
+        }
+      ]
+    },
+    {
+      "id": "inside",
+      "tone": "deal",
+      "kicker": "What’s included · as posted",
+      "headline": "50+ food stalls, free sunset concerts, kids’ sessions",
+      "detail": "The food comes from paid vendors. Allsopp & Allsopp says the free Sunset Sessions concerts start on Sunday 13 December. CBD runs a kids’ pitch challenge (ages 6–14) on weekdays and a family quiz at weekends, 6–7 PM.",
+      "code": null,
+      "highlight": [
+        "Over 50 food and drink spots",
+        "free Sunset Sessions concerts",
+        "6:00 – 7:00 pm",
+        "6:00 to 7:00 pm",
+        "aged 6–14"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_10084669aa58c4a59550d2ccb50d",
+          "field": "caption",
+          "text": "Over 50 food and drink spots, viral food concepts, sweet treats and stunning beachside views"
+        },
+        {
+          "sourceId": "cnt_e3160bd30a858ceb72c027c4d6db",
+          "field": "caption",
+          "text": "On Sunday 13 December, the free Sunset Sessions concerts begin at Beach Canteen."
+        },
+        {
+          "sourceId": "cnt_9a66c87fc9190055de2fc4c8fe81",
+          "field": "caption",
+          "text": "If your child is aged 6–14, bring them along for our Young Entrepreneurs Mini Pitch Challenge, where they can share their creative business ideas and take the spotlight every weekday 6:00 – 7:00 pm."
+        },
+        {
+          "sourceId": "cnt_9a66c87fc9190055de2fc4c8fe81",
+          "field": "caption",
+          "text": "compete against other families for exciting prizes every weekend from 6:00 to 7:00 pm."
+        },
+        {
+          "sourceId": "cnt_45de6d01c1d0833f301d1307c49e",
+          "field": "caption",
+          "text": "bringing Korean BBQ in a Cup to the sand"
+        }
+      ]
+    },
+    {
+      "id": "food",
+      "tone": "catch",
+      "kicker": "The catch",
+      "headline": "Free entry doesn’t mean free food",
+      "detail": "No video says the food or drinks are free. K-Beauty Arabia’s goodie bag comes only with ordering a dessert-and-matcha duo.",
+      "code": null,
+      "highlight": [
+        "Order the duo",
+        "unlock an exclusive KBA pink goodie bag"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_b73487652753bf4770c4a406a553",
+          "field": "caption",
+          "text": "Order the duo:"
+        },
+        {
+          "sourceId": "cnt_b73487652753bf4770c4a406a553",
+          "field": "caption",
+          "text": "…and unlock an exclusive KBA pink goodie bag 🎀"
+        }
+      ]
+    },
+    {
+      "id": "hours",
+      "tone": "catch",
+      "kicker": "The catch",
+      "headline": "Closing time differs: midnight or 10 PM",
+      "detail": "Two posts say 4 PM to midnight. One stall says 4–10 PM daily. Check before a late visit.",
+      "code": null,
+      "highlight": [
+        "4 till midnight",
+        "4 PM to midnight",
+        "4-10PM daily"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_2288417e2faf5a9d593526edc544",
+          "field": "caption",
+          "text": "Open from 4 till midnight"
+        },
+        {
+          "sourceId": "cnt_b73487652753bf4770c4a406a553",
+          "field": "caption",
+          "text": "🕓 4 PM to midnight"
+        },
+        {
+          "sourceId": "cnt_e88ea72d31aa9c9dda57e591cce0",
+          "field": "caption",
+          "text": "10-27 December || 4-10PM daily"
+        }
+      ]
+    },
+    {
+      "id": "place",
+      "tone": "note",
+      "kicker": "Location",
+      "headline": "One site, three beach names",
+      "detail": "Posts place it at Nessnass Beach, Sunset Beach, or Kite Beach behind Sunset Mall, all in Jumeirah.",
+      "code": null,
+      "highlight": [
+        "Nessnass Beach",
+        "Sunset Beach Jumeirah",
+        "Kite Beach, behind Sunset Mall"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_c549ba5eb41a2fb38cb025206f6a",
+          "field": "caption",
+          "text": "Etisalat Beach Canteen has opened at Nessnass Beach"
+        },
+        {
+          "sourceId": "cnt_25a87786c24d01f630fdd47e1ab7",
+          "field": "caption",
+          "text": "📍 Sunset Beach Jumeirah"
+        },
+        {
+          "sourceId": "cnt_b2dbef860879a7ab24311ba63c6d",
+          "field": "caption",
+          "text": "Beach Canteen, Kite Beach, behind Sunset Mall, Dubai"
+        }
+      ]
+    },
+    {
+      "id": "stalls",
+      "tone": "note",
+      "kicker": "Who’s posting",
+      "headline": "Several posts come from stalls promoting themselves",
+      "detail": "CBD, Spacetoon (Bluey) and K-Beauty Arabia post about their own booths. That’s promotion, not a visitor’s review.",
+      "code": null,
+      "highlight": [
+        "Join CBD at the Beach Canteen",
+        "Beach Canteen",
+        "teamed up with Gato"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_9a66c87fc9190055de2fc4c8fe81",
+          "field": "caption",
+          "text": "Join CBD at the Beach Canteen from 10 to 27 December"
+        },
+        {
+          "sourceId": "cnt_68ffed52e6104e3b48de2c591583",
+          "field": "caption",
+          "text": "All these moments await you at Beach Canteen, from December 10th to 27th, at Nessnass Beach, Jumeirah, Dubai."
+        },
+        {
+          "sourceId": "cnt_b73487652753bf4770c4a406a553",
+          "field": "caption",
+          "text": "We’ve teamed up with Gato to turn Etisalat Beach Canteen into your new sunset spot."
+        }
+      ]
+    }
+  ],
+  "teaser": "Free to enter, 10–27 Dec. The food isn’t free, and closing times differ.",
+  "curated": true,
+  "aliases": [
+    "beach canteen",
+    "canteen beach",
+    "beach canteen dubai",
+    "beachcanteen",
+    "#beachcanteen",
+    "#beachcanteen2026",
+    "beachcanteen2026",
+    "etisalat beach canteen",
+    "beach canteen 2026",
+    "كانتين الشاطئ",
+    "بيتش كانتين",
+    "beachcanteenofficial",
+    "@beachcanteenofficial"
+  ],
+  "officialLink": {
+    "label": "Official event details · Invest in Dubai",
+    "url": "https://www.investindubai.gov.ae/events-calendar/beach-canteen"
+  }
+}

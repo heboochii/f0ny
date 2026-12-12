@@ -4,15 +4,28 @@ import { fetchCases, fetchReceipt, postCheck } from './api';
 import { FIELD, PLATFORM, fmtDate, fmtStamp, fmtViews } from './format';
 
 type Drill = { kicker: string; title: string; detail?: string | null; code?: string | null; excerpts: Excerpt[]; sourceIds: string[]; highlight: string[] };
-type Slip = { title: string; body: string; saved?: { id: string; subject: string }[] };
+type Slip = { title: string; body: string; examples?: boolean };
+type R = Receipt & { updated?: { id: string; subject: string; question?: string } | null; aliases?: string[]; searched?: { terms: string[]; hashtags: string[] } | null; officialLink?: { label: string; url: string } | null; counts: Receipt['counts'] & { quoted?: number } };
+type S = Source & { label?: string | null };
+
+// Plain consumer questions for saved examples whose stored query is just a name.
+const EXAMPLE_Q: Record<string, string> = {
+  centrepoint: 'Which Centrepoint codes are creators sharing?',
+  'dusit-thani-dubai': 'What do Dusit Thani’s brunch and breakfast cost?',
+  yesstyle: 'Is the YesStyle creator code still valid?',
+};
+const questionOf = (c: Receipt) => (/\?\s*$/.test(c.query) ? c.query : EXAMPLE_Q[c.id] ?? `What are creators saying about ${c.subject}?`);
+const ORDER = ['beach-canteen', 'yesstyle', 'dusit-thani-dubai', 'centrepoint'];
+const byOrder = (a: Receipt, b: Receipt) => (ORDER.indexOf(a.id) + 1 || 99) - (ORDER.indexOf(b.id) + 1 || 99);
+const HOME_TITLE = 'f0ny. — Check a place, product or offer before you spend';
 
 const SLIP: Record<string, { title: string; body?: string }> = {
-  no_match: { title: 'No exact match.' },
+  no_match: { title: 'No videos matched.' },
   unsupported_url: { title: 'We can’t read that link.' },
-  need_subject: { title: 'Name the thing.' },
-  budget_exhausted: { title: 'Fresh checks are resting.', body: 'We’ve hit today’s limit for new checks. The case files still open instantly.' },
-  rate_limited: { title: 'Slow down, detective.', body: 'Too many checks at once. Give it a minute, or open a case file.' },
-  error: { title: 'The check didn’t finish.', body: 'Nothing was printed. Try again in a moment.' },
+  need_subject: { title: 'Add a name.' },
+  budget_exhausted: { title: 'Live search is paused.', body: 'Live search has used its full allowance for this demo. Saved examples, shared links and recent searches still open.' },
+  rate_limited: { title: 'Live search is paused.', body: 'Try again in about a minute. Saved examples open instantly.' },
+  error: { title: 'The search didn’t finish.', body: 'Try again in a moment.' },
 };
 
 function receiptPath(id: string) {
@@ -79,28 +92,28 @@ function takeawaysOf(r: Receipt): Takeaway[] {
 }
 
 export default function App() {
-  const [cases, setCases] = useState<Receipt[]>([]);
+  const [cases, setCases] = useState<R[]>([]);
   const [casesErr, setCasesErr] = useState('');
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
-  const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [receipt, setReceipt] = useState<R | null>(null);
   const [printKey, setPrintKey] = useState(0);
   const [slip, setSlip] = useState<Slip | null>(null);
   const [note, setNote] = useState('');
   const [drill, setDrill] = useState<Drill | null>(null);
+  const [guide, setGuide] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const firstLoad = useRef(true);
 
-  const show = useCallback((r: Receipt, push: boolean) => {
+  const show = useCallback((r: R, push: boolean) => {
     setReceipt(r);
     setSlip(null);
     setPrintKey((k) => k + 1);
     if (push && location.pathname !== receiptPath(r.id)) history.pushState({}, '', receiptPath(r.id));
-    document.title = `f0ny. receipt — ${r.subject}`;
+    document.title = `f0ny. — ${r.subject}`;
   }, []);
 
-  // Phones: bring the top of the printed receipt (not the search box) into view. Desktop keeps it in the sticky column.
   useEffect(() => {
     if (!printKey && !slip) return;
     const el = resultRef.current;
@@ -121,32 +134,55 @@ export default function App() {
     const id = idFromPath();
     if (!id) {
       setReceipt(null);
-      document.title = 'f0ny. — Check the hype';
+      setSlip(null);
+      document.title = HOME_TITLE;
       return;
     }
     try {
       const r = await fetchReceipt(id);
-      if (r) show(r, false);
+      if (r) show(r as R, false);
       else {
         setReceipt(null);
-        setSlip({ title: 'No receipt with that number.', body: 'It may have been mistyped. Open a case file or check something new.' });
+        setSlip({ title: 'We couldn’t find that result.', body: 'The link may be mistyped. Try an example or search again.', examples: true });
       }
     } catch {
-      setSlip({ title: 'Could not open that receipt.', body: 'Try again in a moment.' });
+      setSlip({ title: 'Could not open that result.', body: 'Try again in a moment.' });
     }
   }, [show]);
 
   useEffect(() => {
-    fetchCases().then(setCases).catch(() => setCasesErr('Case files didn’t load. Refresh to try again.'));
+    fetchCases().then((c) => setCases((c as R[]).slice().sort(byOrder))).catch(() => setCasesErr('Examples didn’t load. Refresh to try again.'));
     loadFromPath();
     const onPop = () => loadFromPath();
     addEventListener('popstate', onPop);
     return () => removeEventListener('popstate', onPop);
   }, [loadFromPath]);
 
-  function openCase(c: Receipt) {
-    setNote('Opened from the case files.');
+  function openCase(c: R) {
+    setNote('Saved example. Opens instantly, no new search.');
+    setGuide(false);
     show(c, true);
+  }
+
+  async function openUpdated(id: string) {
+    const c = cases.find((x) => x.id === id) ?? ((await fetchReceipt(id).catch(() => null)) as R | null);
+    if (c) {
+      setNote('Updated result. Saved example, no new search.');
+      show(c, true);
+    }
+  }
+
+  function findSaved(input: string): R | undefined {
+    if (/^https?:\/\//i.test(input)) return undefined;
+    const nq = norm(input);
+    const raw = input.toLowerCase();
+    return cases.find((c) => {
+      if (nq && (nq.includes(norm(c.subject)) || norm(c.query) === nq)) return true;
+      return (c.aliases ?? []).some((a) => {
+        const na = norm(a);
+        return na ? na.length > 3 && nq.includes(na) : raw.includes(a.toLowerCase());
+      });
+    });
   }
 
   async function submit(e: React.FormEvent) {
@@ -154,8 +190,7 @@ export default function App() {
     const input = q.trim();
     if (!input || busy) return;
     setNote('');
-    const nq = norm(input);
-    const saved = !/^https?:\/\//i.test(input) && cases.find((c) => nq.includes(norm(c.subject)) || norm(c.query) === nq);
+    const saved = findSaved(input);
     if (saved) {
       openCase(saved);
       return;
@@ -165,84 +200,108 @@ export default function App() {
     const res = await postCheck(input);
     setBusy(false);
     if (res.status === 'ok') {
-      setNote(res.creditsSpent ? 'Fresh check, printed just now.' : 'Checked recently. Reprinted as it was.');
-      show(res.receipt, true);
+      const r = res.receipt as R;
+      setNote(r.mode === 'saved' ? 'Saved example. Opens instantly, no new search.' : res.creditsSpent ? 'Live search, just now.' : 'Searched recently. Showing that result.');
+      show(r, true);
       return;
     }
     if (res.status === 'locked') {
-      setSlip({ title: 'Fresh checks are off right now.', body: 'Every case file below still opens.', saved: res.saved });
+      setSlip({ title: 'Live search is paused right now.', body: 'The saved examples below still open.', examples: true });
       return;
     }
     const s = SLIP[res.status] ?? SLIP.error;
-    setSlip({ title: s.title, body: s.body ?? res.message });
+    setSlip({ title: s.title, body: res.message || s.body || '', examples: true });
   }
 
-  function newCheck() {
-    history.pushState({}, '', '/');
+  function goHome() {
+    if (location.pathname !== '/') history.pushState({}, '', '/');
     setReceipt(null);
     setSlip(null);
     setNote('');
-    setQ('');
-    document.title = 'f0ny. — Check the hype';
+    setDrill(null);
+    document.title = HOME_TITLE;
     window.scrollTo({ top: 0 });
+  }
+  function newSearch() {
+    goHome();
+    setQ('');
     inputRef.current?.focus();
   }
+  const firstExample = cases[0];
+  const hasResult = Boolean(receipt || slip);
 
   return (
     <div className="page">
-      <header className="mast">
-        <div className="mast-top mono">
-          <span>Independent consumer detective</span>
-          <span className="mast-issue">Dubai · Issue 0</span>
-        </div>
-        <Wordmark />
-        <p className="tagline">You’ve been influenced enough.</p>
+      <header className="top">
+        <a href="/" className="top-home" onClick={(e) => { e.preventDefault(); goHome(); }} aria-label="f0ny. home">
+          <Wordmark small />
+        </a>
+        <p className="top-tag mono">Independent consumer detective · Dubai</p>
+        <button type="button" className="btn-line how-btn mono" onClick={() => setGuide(true)} aria-haspopup="dialog">How to use f0ny</button>
       </header>
 
-      <main className={`grid ${receipt || slip ? 'has-result' : 'idle'}`}>
-        <form className="ask" onSubmit={submit} aria-busy={busy}>
-          <label htmlFor="q" className="ask-label"><span className="ask-l1">What’s the internet</span> <span className="ask-l2">selling you?</span></label>
-          <div className="ask-row">
-            <input
-              id="q"
-              ref={inputRef}
-              value={q}
-              maxLength={300}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="A brand, a restaurant, or a reel link"
-              autoComplete="off"
-              enterKeyHint="search"
-            />
-            <button type="submit" className="cta" disabled={busy || !q.trim()}>
-              {busy ? 'Checking…' : 'Check the hype'}
-            </button>
-          </div>
-          <p className="ask-help mono">We read what creators said in public videos, then show you their exact words.</p>
-        </form>
-
-        <section className="col-right" ref={resultRef} aria-live="polite">
-          {note && <p className="note mono">{note}</p>}
-          <div className="slot" aria-hidden="true"><span /></div>
-          {slip && <SlipView slip={slip} onOpen={(id) => { const c = cases.find((x) => x.id === id); if (c) openCase(c); }} />}
-          {receipt ? <ReceiptView key={printKey} r={receipt} onDrill={setDrill} onNew={newCheck} /> : !slip && <EmptyPaper />}
+      <main className={`grid ${hasResult ? 'has-result' : 'idle'}`}>
+        <section className="intro">
+          <h1 className="h1">Check a place, product or offer before you spend.</h1>
+          <p className="lede">Search a name or paste a reel. Compare what creators say, spot conditions and open the original videos.</p>
+          <form className="ask" onSubmit={submit} aria-busy={busy} role="search">
+            <label htmlFor="q" className="sr">Search a name or paste a reel link</label>
+            <div className="ask-row">
+              <input
+                id="q"
+                ref={inputRef}
+                value={q}
+                maxLength={300}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Beach Canteen Dubai or a reel link"
+                autoComplete="off"
+                enterKeyHint="search"
+              />
+              <button type="submit" className="cta" disabled={busy || !q.trim()}>
+                {busy ? 'Searching…' : 'Search videos'}
+              </button>
+            </div>
+          </form>
+          <Steps />
         </section>
 
+        {hasResult && (
+          <section className="col-right" ref={resultRef} aria-live="polite">
+            <nav className="r-nav mono" aria-label="Result actions">
+              <button type="button" className="link-btn" onClick={goHome}>← Home</button>
+              <button type="button" className="link-btn" onClick={newSearch}>New search</button>
+              <button type="button" className="link-btn" onClick={() => setGuide(true)} aria-haspopup="dialog">How to use f0ny</button>
+            </nav>
+            {note && <p className="note mono">{note}</p>}
+            <div className="slot" aria-hidden="true"><span /></div>
+            {slip && <SlipView slip={slip} />}
+            {receipt?.updated && receipt.updated.id !== receipt.id && (
+              <div className="updated paper" role="note">
+                <p className="take-kicker mono">Older search · {fmtDate(receipt.createdAt)}</p>
+                <p className="updated-h">There’s an updated result for {receipt.updated.subject}.</p>
+                <button className="cta cta-sm" onClick={() => openUpdated(receipt.updated!.id)}>See the updated result →</button>
+              </div>
+            )}
+            {receipt && <ReceiptView key={printKey} r={receipt} onDrill={setDrill} onNew={newSearch} onHome={goHome} />}
+          </section>
+        )}
+
         <section className="files" aria-labelledby="files-h">
-          <h2 id="files-h" className="kicker">Case files</h2>
+          <h2 id="files-h" className="kicker">Try an example</h2>
+          <p className="files-sub mono">Saved searches with real videos. They open instantly.</p>
           {casesErr && <p className="mono small">{casesErr}</p>}
           <ol className="file-list">
-            {cases.map((c, i) => {
+            {cases.map((c) => {
               const s = leadSource(c);
               return (
                 <li key={c.id}>
                   <button className={`file ${receipt?.id === c.id ? 'is-open' : ''}`} onClick={() => openCase(c)}>
                     {s && <Thumb s={s} className="file-img" />}
                     <span className="file-body">
-                      <span className="file-no mono">Case {String(i + 1).padStart(2, '0')}</span>
-                      <span className="file-title">{c.subject}</span>
+                      <span className="file-no mono">Saved example · {c.subject}</span>
+                      <span className="file-title">{questionOf(c)}</span>
                       {c.teaser && <span className="file-teaser">{c.teaser}</span>}
-                      {s && <span className="file-src mono">Frame: @{s.creatorHandle} · {PLATFORM[s.platform]} · {fmtViews(s.views)} views · {fmtDate(s.publishedAt)}</span>}
-                      <span className="file-meta mono">{plural(c.counts.sources, 'video')} · {plural(creatorCount(c), 'creator')} · Open the file →</span>
+                      <span className="file-meta mono">{plural(c.counts.sources, 'video')} · {plural(creatorCount(c), 'creator')} · See the answer →</span>
                     </span>
                   </button>
                 </li>
@@ -254,6 +313,60 @@ export default function App() {
 
       <Footer />
       {drill && receipt && <DrillPanel drill={drill} receipt={receipt} onClose={() => setDrill(null)} />}
+      {guide && <Guide onClose={() => setGuide(false)} onTry={firstExample ? () => openCase(firstExample) : undefined} />}
+    </div>
+  );
+}
+
+const STEPS = [
+  ['Search', 'a name, or paste a reel link.'],
+  ['Read', 'the short answer and the catch.'],
+  ['Tap', 'any line for the exact quote, then watch the original.'],
+];
+
+function Steps() {
+  return (
+    <ol className="steps" aria-label="How it works">
+      {STEPS.map(([t, d], i) => (
+        <li key={t}><span className="step-n mono">{i + 1}</span><span><strong>{t}</strong> <span className="step-d">{d}</span></span></li>
+      ))}
+    </ol>
+  );
+}
+
+function Guide({ onClose, onTry }: { onClose: () => void; onTry?: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+      prev?.focus();
+    };
+  }, [onClose]);
+  return (
+    <div className="guide-wrap" onClick={onClose}>
+      <aside className="guide paper" role="dialog" aria-modal="true" aria-labelledby="guide-h" onClick={(e) => e.stopPropagation()}>
+        <div className="drill-top">
+          <p className="mono small">How to use f0ny</p>
+          <button ref={closeRef} className="btn-line mono" onClick={onClose} aria-label="Close guide">Close</button>
+        </div>
+        <h2 id="guide-h" className="guide-h">Three steps. No sign-up.</h2>
+        <ol className="guide-steps">
+          {STEPS.map(([t, d], i) => (
+            <li key={t}><span className="step-n mono">{i + 1}</span><span><strong>{t}</strong> <span className="guide-d">{d}</span></span></li>
+          ))}
+        </ol>
+        <p className="mono small guide-fine">We quote public Instagram, TikTok and YouTube videos. We don’t test codes at checkout or visit places.</p>
+        <div className="r-actions guide-actions">
+          {onTry && <button className="cta cta-sm" onClick={onTry}>Try an example</button>}
+          <button className="btn-line" onClick={onClose}>Got it</button>
+        </div>
+      </aside>
     </div>
   );
 }
@@ -293,43 +406,27 @@ function Thumb({ s, className }: { s: Source; className: string }) {
   );
 }
 
-function EmptyPaper() {
-  return (
-    <div className="paper paper-idle">
-      <p className="mono small">Nothing printed yet.</p>
-      <p className="idle-big">Name a product or a place, paste a reel, or open a case file.</p>
-      <ul className="idle-list mono">
-        <li>What’s the hype?</li>
-        <li>What’s the catch?</li>
-        <li>Show me the receipts.</li>
-      </ul>
-    </div>
-  );
-}
-
-function SlipView({ slip, onOpen }: { slip: Slip; onOpen: (id: string) => void }) {
+function SlipView({ slip }: { slip: Slip }) {
   return (
     <div className="paper slip print" role="status">
       <p className="slip-title">{slip.title}</p>
       <p className="mono">{slip.body}</p>
-      {slip.saved && slip.saved.length > 0 && (
-        <div className="slip-saved">
-          {slip.saved.map((s) => (
-            <button key={s.id} className="link-btn mono" onClick={() => onOpen(s.id)}>Open {s.subject}</button>
-          ))}
-        </div>
-      )}
+      {slip.examples && <p className="mono small">Or try a saved example below.</p>}
     </div>
   );
 }
 
-function ReceiptView({ r, onDrill, onNew }: { r: Receipt; onDrill: (d: Drill) => void; onNew: () => void }) {
+function ReceiptView({ r, onDrill, onNew, onHome }: { r: R; onDrill: (d: Drill) => void; onNew: () => void; onHome: () => void }) {
   const [copied, setCopied] = useState('');
   const [shared, setShared] = useState('');
   const takes = takeawaysOf(r);
   const deals = takes.filter((t) => t.tone === 'deal');
   const catches = takes.filter((t) => t.tone === 'catch');
   const notes = takes.filter((t) => t.tone === 'note');
+  const glance = [...deals.slice(0, 2), ...catches.slice(0, 2)].filter((t) => t.id !== 'none');
+  const hasCodes = takes.some((t) => t.code);
+  const quoted = r.counts.quoted;
+  const question = r.mode === 'saved' ? questionOf(r) : /\?\s*$/.test(r.query) ? r.query : null;
 
   const openTake = (t: Takeaway) =>
     onDrill({ kicker: t.kicker, title: t.headline, detail: t.detail, code: t.code, excerpts: t.excerpts, sourceIds: uniqSources(t.excerpts), highlight: t.highlight });
@@ -354,11 +451,11 @@ function ReceiptView({ r, onDrill, onNew }: { r: Receipt; onDrill: (d: Drill) =>
     const url = `${location.origin}${receiptPath(r.id)}`;
     try {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-        await navigator.share({ title: `f0ny. receipt — ${r.subject}`, url });
+        await navigator.share({ title: `f0ny. — ${r.subject}`, url });
         setShared('Shared.');
       } else {
         await navigator.clipboard.writeText(url);
-        setShared('Link copied. It opens this exact receipt.');
+        setShared('Link copied. It opens this exact result.');
       }
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setShared(url);
@@ -370,80 +467,119 @@ function ReceiptView({ r, onDrill, onNew }: { r: Receipt; onDrill: (d: Drill) =>
   );
 
   return (
-    <article className="paper receipt print" aria-label={`Evidence receipt for ${r.subject}`}>
+    <article className="paper receipt print" aria-label={`Result for ${r.subject}`}>
       <header className="r-head">
         <Wordmark small />
         <dl className="r-meta mono">
-          <div><dt>No.</dt><dd>{r.id.toUpperCase()}</dd></div>
-          <div><dt>Printed</dt><dd>{fmtStamp(r.createdAt)}</dd></div>
-          <div><dt>From</dt><dd>{r.mode === 'saved' ? 'Case files' : 'Fresh check'}</dd></div>
+          <div><dt>Type</dt><dd>{r.mode === 'saved' ? 'Saved example' : 'Live search'}</dd></div>
+          <div><dt>{r.mode === 'saved' ? 'Checked' : 'Searched'}</dt><dd>{fmtDate(r.createdAt)}</dd></div>
         </dl>
-        <p className="r-subject"><span className="mono small">Checked</span>{r.subject}</p>
+        <p className="r-subject"><span className="mono small">{r.subject}</span>{question ?? r.subject}</p>
       </header>
+
+      {glance.length > 0 && (
+        <section className="glance" aria-labelledby="glance-h">
+          <h3 id="glance-h" className="glance-h mono">At a glance</h3>
+          <ul>
+            {glance.map((t) => (
+              <li key={t.id}>
+                <button className={`glance-line ${t.tone === 'catch' ? 'is-catch' : ''}`} onClick={() => openTake(t)} disabled={!t.excerpts.length}>
+                  <span>{t.tone === 'catch' ? 'But: ' : ''}{t.headline}</span>
+                  {t.excerpts.length > 0 && <span className="mono glance-go">Quote →</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {r.mode === 'live' && r.sources.length < 3 && (
+        <p className="thin mono">
+          Only {plural(r.sources.length, 'video')} matched.
+          {r.searched ? ` We searched captions, speech, on-screen text and ${r.searched.hashtags.join(', ')} for “${r.searched.terms.join(', ')}”.` : ''} Try the exact name as written, or the official account.
+        </p>
+      )}
 
       {deals.length > 0 && (
         <>
           <Rule />
-          <h3 className="r-h">What’s the hype?</h3>
+          <h3 className="r-h">What’s on offer</h3>
           {deals.map(take)}
         </>
       )}
       {catches.length > 0 && (
         <>
           <Rule />
-          <h3 className="r-h">What’s the catch?</h3>
+          <h3 className="r-h">The catch</h3>
           {catches.map(take)}
         </>
       )}
       {notes.length > 0 && (
         <>
           <Rule />
-          <h3 className="r-h r-h-sm">Also on file</h3>
+          <h3 className="r-h r-h-sm">Also worth knowing</h3>
           {notes.map(take)}
+        </>
+      )}
+      {hasCodes && <p className="codes-note mono">Codes are copied from videos. We don’t test them at checkout, so try them before you rely on them.</p>}
+
+      {r.officialLink && (
+        <>
+          <Rule />
+          <section className="official">
+            <p className="take-kicker mono">Official event details · not from videos</p>
+            <p className="official-d">The organisers’ listing gives entry, dates and location. Everything else on this page comes from creators’ videos.</p>
+            <a className="btn-line official-a" href={r.officialLink.url} target="_blank" rel="noopener noreferrer">{r.officialLink.label} ↗</a>
+          </section>
         </>
       )}
 
       <Rule />
-      <h3 className="r-h">Show me the receipts.</h3>
+      <h3 className="r-h">The videos</h3>
+      <p className="r-count mono">
+        {r.counts.totalMatches.toLocaleString('en')} matching {r.counts.totalMatches === 1 ? 'clip' : 'clips'} found · {r.counts.sources} shown from {plural(creatorCount(r), 'creator')}
+        {typeof quoted === 'number' ? ` · ${quoted} read for spoken quotes` : ''}
+      </p>
       <ol className="sources">
-        {r.sources.map((s) => {
+        {(r.sources as S[]).map((s) => {
           const m = mentionOf(s, r.subject);
           return (
             <li key={s.id}>
-              <button className="src" onClick={() => openSource(s)} aria-label={`Evidence from @${s.creatorHandle}`}>
+              <button className="src" onClick={() => openSource(s)} aria-label={`View video evidence from @${s.creatorHandle}`}>
                 <Thumb s={s} className="src-img" />
                 <span className="src-body">
-                  <span className="src-who mono">@{s.creatorHandle}</span>
+                  <span className="src-who mono">@{s.creatorHandle}{s.label && <span className="src-tag">{s.label}</span>}</span>
                   <span className="src-line mono">{PLATFORM[s.platform]} · {fmtViews(s.views)} views · {fmtDate(s.publishedAt)}</span>
                   {m && <span className="src-mention">“<Highlight text={m.text.replace(/^[^\p{L}\p{N}@#]+/u, '')} terms={[r.subject]} />”</span>}
                 </span>
               </button>
-              <a className="src-link mono" href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`Open @${s.creatorHandle}’s original video`}>Original ↗</a>
+              <a className="src-link mono" href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`Watch @${s.creatorHandle}’s original video`}>Watch original ↗</a>
             </li>
           );
         })}
       </ol>
 
       <details className="coverage mono">
-        <summary>Coverage · {plural(r.counts.sources, 'video')} · {plural(creatorCount(r), 'creator')} · {r.counts.platforms.map((p) => PLATFORM[p]).join(', ')}</summary>
+        <summary>What we searched · {r.counts.platforms.map((p) => PLATFORM[p]).join(', ')}</summary>
         <dl className="r-counts">
-          <div><dt>Videos indexed with this name</dt><dd>{r.counts.totalMatches.toLocaleString('en')}</dd></div>
-          <div><dt>Read closely for this receipt</dt><dd>{r.counts.sources}</dd></div>
-          <div><dt>Reuploads removed</dt><dd>{r.counts.reuploadsRemoved}</dd></div>
-          <div><dt>Incomplete, left out</dt><dd>{r.counts.incompleteExcluded}</dd></div>
+          <div><dt>Matching clips found</dt><dd>{r.counts.totalMatches.toLocaleString('en')}</dd></div>
+          <div><dt>Shown here</dt><dd>{r.counts.sources}</dd></div>
+          {typeof quoted === 'number' && <div><dt>Read for spoken quotes</dt><dd>{quoted}</dd></div>}
+          <div><dt>Reposts removed</dt><dd>{r.counts.reuploadsRemoved}</dd></div>
+          <div><dt>Missing views or date, left out</dt><dd>{r.counts.incompleteExcluded}</dd></div>
         </dl>
         {r.missing.length > 0 && <ul className="missing">{r.missing.map((m) => <li key={m}>{m}</li>)}</ul>}
       </details>
 
       <Rule />
       <div className="r-foot mono">
-        <p>Every line above opens the words it came from. No scores. No guesses.</p>
+        <p>Every line above opens the creator’s exact words. No scores. No guesses.</p>
         <div className="r-actions">
-          <button className="btn-ink" onClick={share}>Share receipt</button>
-          <button className="btn-line" onClick={onNew}>Check something else</button>
+          <button className="btn-ink" onClick={share}>Share</button>
+          <button className="btn-line" onClick={onNew}>New search</button>
+          <button className="btn-line" onClick={onHome}>Home</button>
         </div>
         {shared && <p className="small" role="status">{shared}</p>}
-        <p className="r-bye">KEEP YOUR RECEIPTS.</p>
       </div>
     </article>
   );
@@ -462,10 +598,10 @@ function TakeView({ t, copied, onCopy, onOpen }: { t: Takeaway; copied: boolean;
           <button className="btn-ink mono" onClick={() => onCopy(t.code!)} aria-label={`Copy code ${t.code}`}>{copied ? 'Copied' : 'Copy'}</button>
         </div>
       )}
-      {t.code && <p className="stamp mono">Found in video · unverified at checkout</p>}
+      {t.code && <p className="stamp mono">Found in a video · not tested at checkout</p>}
       {n > 0 && (
         <button className="claim mono" onClick={onOpen}>
-          <span>Show me the receipt</span>
+          <span>View video evidence</span>
           <span>{plural(n, 'video')} →</span>
         </button>
       )}
@@ -484,7 +620,7 @@ function Highlight({ text, terms }: { text: string; terms: string[] }) {
   return <>{parts.map((p, i) => (i % 2 ? <mark key={i}>{p}</mark> : <span key={i}>{p}</span>))}</>;
 }
 
-function DrillPanel({ drill, receipt, onClose }: { drill: Drill; receipt: Receipt; onClose: () => void }) {
+function DrillPanel({ drill, receipt, onClose }: { drill: Drill; receipt: R; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -509,13 +645,13 @@ function DrillPanel({ drill, receipt, onClose }: { drill: Drill; receipt: Receip
     <div className="drill-wrap" onClick={onClose}>
       <aside className="drill" role="dialog" aria-modal="true" aria-labelledby="drill-h" onClick={(e) => e.stopPropagation()}>
         <div className="drill-top">
-          <p className="mono small">Show me the receipt</p>
+          <p className="mono small">Video evidence</p>
           <button ref={closeRef} className="btn-line mono" onClick={onClose}>Close</button>
         </div>
         <p className="take-kicker mono">{drill.kicker}</p>
         <h3 id="drill-h" className="drill-h">{drill.title}</h3>
         {drill.detail && <p className="take-d">{drill.detail}</p>}
-        {drill.code && <p className="stamp mono">Found in video · unverified at checkout</p>}
+        {drill.code && <p className="stamp mono">Found in a video · not tested at checkout</p>}
         <p className="mono small drill-count">{plural(sources.length, 'video')} · {plural(quotes, 'quote')}, word for word</p>
         {blocks.map(({ s, shown }) => (
           <section className="ev" key={s.id}>
@@ -532,7 +668,7 @@ function DrillPanel({ drill, receipt, onClose }: { drill: Drill; receipt: Receip
                 {s.creatorName && s.creatorName !== s.creatorHandle && <span>{s.creatorName}</span>}
                 <span>{PLATFORM[s.platform]} · {fmtViews(s.views)} views</span>
                 <span>Published {fmtDate(s.publishedAt)}</span>
-                <span className="ev-open">Open original video ↗</span>
+                <span className="ev-open">Watch original ↗</span>
               </span>
             </a>
           </section>
@@ -545,7 +681,7 @@ function DrillPanel({ drill, receipt, onClose }: { drill: Drill; receipt: Receip
 function Footer() {
   return (
     <footer className="foot mono">
-      <p>f0ny. quotes public TikTok, Instagram and YouTube videos word for word. It doesn’t test products, confirm codes at checkout, or know who paid whom unless the video says so.</p>
+      <p>f0ny. quotes public TikTok, Instagram and YouTube videos word for word. It doesn’t test products, try codes at checkout, or know who paid whom unless the video says so. Only videos already indexed by our video search can be found.</p>
       <p>Built at Gather the Feeds, Dubai.</p>
     </footer>
   );
