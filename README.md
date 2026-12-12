@@ -48,8 +48,9 @@ Public checks are limited to four per minute and all checks to 30 per day. A con
 
 ## Hackathon spend (Oriane credits)
 
-- Budget: 2,000 credits from a 27,998 baseline. Wallet after the build: 26,736, so 1,262 used.
-- Public live checks, counted by the app's ledger: 218 of 500 used, 282 left.
+- Budget: 2,000 credits from a 27,998 baseline. Wallet after the first build: 26,736, so 1,262 used.
+- Usability revision (Beach Canteen research and saved result): 202 credits, all basic or default projection, no retries. Wallet afterwards: 26,534, so 1,464 used in total.
+- Public live checks: capped at 500 by the ledger. The ledger counter is private and was not read. If every wallet charge not logged by the build was a public live check, about 38 credits remain, which is less than one 96-credit text search.
 - Mobbin: standard searches only, 0 AI credits.
 
 ## Known limitations
@@ -59,3 +60,5 @@ Public checks are limited to four per minute and all checks to 30 per day. A con
 - Ad labels are read per post. A label is not taken as proof that the searched brand paid.
 - Saved-case takeaways are written by hand from the quoted captions. Fresh checks use rule-based extraction only, with no LLM.
 - Receipts stored before the takeaway update fall back to takeaways computed in the browser.
+- Older live receipts whose query matches a saved example show a link to the updated saved result.
+- Beach Canteen: every clip is from the 2026 edition (posted 30 Nov to 11 Dec 2026). No older-edition clips were found among the top older matches. The official event link is kept separate from video evidence.
