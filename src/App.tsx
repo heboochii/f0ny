@@ -23,7 +23,16 @@ function idFromPath(): string | null {
   return m ? decodeURIComponent(m[1]) : null;
 }
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
-const mentionOf = (s: Source): Excerpt | null => (s as Source & { mention?: Excerpt | null }).mention ?? null;
+const squash = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, '');
+// Receipts stored before `mention` existed: find the caption sentence that names the subject.
+function mentionOf(s: Source, subject = ''): Excerpt | null {
+  const stored = (s as Source & { mention?: Excerpt | null }).mention;
+  if (stored !== undefined) return stored;
+  const key = squash(subject);
+  if (!key || !s.caption) return null;
+  const hit = s.caption.split(/(?<=[.!?])\s+|\n+/).find((x) => squash(x).includes(key));
+  return hit ? { sourceId: s.id, field: 'caption', text: hit.trim().slice(0, 320) } : null;
+}
 const uniqSources = (ex: Excerpt[]) => Array.from(new Set(ex.map((e) => e.sourceId)));
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
@@ -342,7 +351,8 @@ function ReceiptView({ r, onDrill, onNew }: { r: Receipt; onDrill: (d: Drill) =>
   const openTake = (t: Takeaway) =>
     onDrill({ kicker: t.kicker, title: t.headline, detail: t.detail, code: t.code, excerpts: t.excerpts, sourceIds: uniqSources(t.excerpts), highlight: t.highlight });
   const openSource = (s: Source) => {
-    const all = [...takes.flatMap((t) => t.excerpts), ...(mentionOf(s) ? [mentionOf(s)!] : [])].filter((e) => e.sourceId === s.id);
+    const mention = mentionOf(s, r.subject);
+    const all = [...takes.flatMap((t) => t.excerpts), ...(mention ? [mention] : [])].filter((e) => e.sourceId === s.id);
     const ex = all.filter((e, i) => all.findIndex((x) => x.field === e.field && x.text === e.text) === i);
     const hl = [r.subject, ...takes.filter((t) => t.excerpts.some((e) => e.sourceId === s.id)).flatMap((t) => t.highlight)];
     onDrill({ kicker: `${PLATFORM[s.platform]} · ${fmtDate(s.publishedAt)}`, title: `@${s.creatorHandle}`, excerpts: ex, sourceIds: [s.id], highlight: hl });
@@ -414,7 +424,7 @@ function ReceiptView({ r, onDrill, onNew }: { r: Receipt; onDrill: (d: Drill) =>
       <h3 className="r-h">Show me the receipts.</h3>
       <ol className="sources">
         {r.sources.map((s) => {
-          const m = mentionOf(s);
+          const m = mentionOf(s, r.subject);
           return (
             <li key={s.id}>
               <button className="src" onClick={() => openSource(s)} aria-label={`Evidence from @${s.creatorHandle}`}>
