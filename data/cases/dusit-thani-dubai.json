@@ -12,7 +12,9 @@
     ],
     "reuploadsRemoved": 1,
     "incompleteExcluded": 0,
-    "totalMatches": 259
+    "totalMatches": 259,
+    "quoted": 4,
+    "relevanceExcluded": 0
   },
   "sources": [
     {
@@ -39,29 +41,6 @@
       }
     },
     {
-      "id": "cnt_5224ca057f1ad5d19325ccc8c717",
-      "platform": "instagram",
-      "creatorHandle": "thaitradecenterdubai",
-      "creatorName": "Thai Trade Center Dubai",
-      "creatorFollowers": 12794,
-      "views": 190840,
-      "likes": 450,
-      "comments": 0,
-      "publishedAt": "2026-09-15T13:45:58.000Z",
-      "url": "https://www.instagram.com/p/DdT16gPoFrC/",
-      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DdT16gPoFrC/thumbnail.webp",
-      "caption": "Think Rice, Think Thailand.\n\nDiscover how the unique qualities of Thai rice enhance every dish, from fragrant Thai Hom Mali Rice and wholesome Brown Hom Mali Rice to nutritious Black Hom Mali Rice and Multigrain Rice.\n\nEnjoy authentic Thai cuisine at Benjarong, a Thai SELECT-certified restaurant where expert culinary craftsmanship is paired with premium Thai rice.\n\nBenjarong Thai Restaurant\nDusit Thani Dubai, 24th Floor\n133 Sheikh Zayed Road, Dubai, UAE\nFor table reservations, please call 056 275 2775.\n\nYou may also explore other Thai SELECT-certified restaurants across the UAE to enjoy authentic Thai cuisine prepared to recognised standards of quality and tradition.\n\nThink Rice, Think Thailand. We serve the best-quality rice in the World.\n\n#ThaiTradeCenterDubai #DITP #ThinkRiceThinkThailand #ThaiRice #ThaiHomMaliRice ThaiSELECT BenjarongDubai AuthenticThaiCuisine ThailandUAE",
-      "disclosed": false,
-      "matchedOn": [
-        "caption"
-      ],
-      "mention": {
-        "sourceId": "cnt_5224ca057f1ad5d19325ccc8c717",
-        "field": "caption",
-        "text": "Dusit Thani Dubai, 24th Floor"
-      }
-    },
-    {
       "id": "cnt_a978e74facaeb2a6377533822ef4",
       "platform": "instagram",
       "creatorHandle": "gulfbuzz",
@@ -82,6 +61,29 @@
         "sourceId": "cnt_a978e74facaeb2a6377533822ef4",
         "field": "caption",
         "text": "📍24th Street, Dusit Thani Dubai"
+      }
+    },
+    {
+      "id": "cnt_5224ca057f1ad5d19325ccc8c717",
+      "platform": "instagram",
+      "creatorHandle": "thaitradecenterdubai",
+      "creatorName": "Thai Trade Center Dubai",
+      "creatorFollowers": 12794,
+      "views": 190840,
+      "likes": 450,
+      "comments": 0,
+      "publishedAt": "2026-09-15T13:45:58.000Z",
+      "url": "https://www.instagram.com/p/DdT16gPoFrC/",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DdT16gPoFrC/thumbnail.webp",
+      "caption": "Think Rice, Think Thailand.\n\nDiscover how the unique qualities of Thai rice enhance every dish, from fragrant Thai Hom Mali Rice and wholesome Brown Hom Mali Rice to nutritious Black Hom Mali Rice and Multigrain Rice.\n\nEnjoy authentic Thai cuisine at Benjarong, a Thai SELECT-certified restaurant where expert culinary craftsmanship is paired with premium Thai rice.\n\nBenjarong Thai Restaurant\nDusit Thani Dubai, 24th Floor\n133 Sheikh Zayed Road, Dubai, UAE\nFor table reservations, please call 056 275 2775.\n\nYou may also explore other Thai SELECT-certified restaurants across the UAE to enjoy authentic Thai cuisine prepared to recognised standards of quality and tradition.\n\nThink Rice, Think Thailand. We serve the best-quality rice in the World.\n\n#ThaiTradeCenterDubai #DITP #ThinkRiceThinkThailand #ThaiRice #ThaiHomMaliRice ThaiSELECT BenjarongDubai AuthenticThaiCuisine ThailandUAE",
+      "disclosed": false,
+      "matchedOn": [
+        "caption"
+      ],
+      "mention": {
+        "sourceId": "cnt_5224ca057f1ad5d19325ccc8c717",
+        "field": "caption",
+        "text": "Dusit Thani Dubai, 24th Floor"
       }
     },
     {

@@ -13,99 +13,32 @@
     ],
     "reuploadsRemoved": 0,
     "incompleteExcluded": 0,
-    "totalMatches": 504
+    "totalMatches": 504,
+    "quoted": 6,
+    "relevanceExcluded": 0
   },
   "sources": [
     {
-      "id": "cnt_0ec37944b0d2bb38627f52124af5",
+      "id": "cnt_25f7895d264bb1c84177ffb51e9e",
       "platform": "tiktok",
-      "creatorHandle": "lana_mohd89",
-      "creatorName": "𝑳𝑨𝑵𝑨 🤍",
-      "creatorFollowers": 14634802,
-      "views": 20300000,
-      "likes": 353900,
-      "comments": 7917,
-      "publishedAt": "2026-06-24T16:46:31.000Z",
-      "url": "https://www.tiktok.com/@lana_mohd89/video/7655004327303531794",
-      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/tiktok/7655004327303531794/thumbnail.webp",
-      "caption": "خدو كلشي و عطوني arencia vitamin c booster shot 🥹🎀  #Arencia #vitaminCboostershot #amazonfinds #yesstyle  @arencia_mena",
+      "creatorHandle": "noorstars",
+      "creatorName": "noorstars",
+      "creatorFollowers": 12661375,
+      "views": 1400000,
+      "likes": 58500,
+      "comments": 926,
+      "publishedAt": "2026-09-10T16:36:39.000Z",
+      "url": "https://www.tiktok.com/@noorstars/video/7683946381375048991",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/tiktok/7683946381375048991/thumbnail.webp",
+      "caption": "جاوبت اكثر اسئلة وصلتني عن هالمنتج؟ 💛 Can be found on Amazon and YesStyle @Arencia #arencia",
       "disclosed": false,
       "matchedOn": [
         "caption"
       ],
       "mention": {
-        "sourceId": "cnt_0ec37944b0d2bb38627f52124af5",
+        "sourceId": "cnt_25f7895d264bb1c84177ffb51e9e",
         "field": "caption",
-        "text": "خدو كلشي و عطوني arencia vitamin c booster shot 🥹🎀  #Arencia #vitaminCboostershot #amazonfinds #yesstyle  @arencia_mena"
-      }
-    },
-    {
-      "id": "cnt_7a3fef6e1245c542b7c4d8f3a03a",
-      "platform": "instagram",
-      "creatorHandle": "re._.nna",
-      "creatorName": "|• رينا |• 🌸",
-      "creatorFollowers": 4135213,
-      "views": 6386505,
-      "likes": 182506,
-      "comments": 893,
-      "publishedAt": "2026-05-18T19:32:11.000Z",
-      "url": "https://www.instagram.com/p/DYfeA8rCt4u/",
-      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DYfeA8rCt4u/thumbnail.webp",
-      "caption": "get unready with Renna ✨ \nاستعملت كل المنتجات الكورية الاصلية من موقع @yesstyle @yesstyle_mena \nتخفيضات العيد تبدا غدا ان شاءالله 😍\nمن May 19-24\nUse RENNAEID get 15% off استعملو كود الخصم",
-      "disclosed": false,
-      "matchedOn": [
-        "caption"
-      ],
-      "mention": {
-        "sourceId": "cnt_7a3fef6e1245c542b7c4d8f3a03a",
-        "field": "caption",
-        "text": "استعملت كل المنتجات الكورية الاصلية من موقع @yesstyle @yesstyle_mena"
-      }
-    },
-    {
-      "id": "cnt_9009172e95de1a935d7bac30c439",
-      "platform": "tiktok",
-      "creatorHandle": "bessan_esmail",
-      "creatorName": "بيسان اسماعيل - Bessan Ismail",
-      "creatorFollowers": 20502670,
-      "views": 4400000,
-      "likes": 88800,
-      "comments": 6041,
-      "publishedAt": "2026-06-18T16:42:12.000Z",
-      "url": "https://www.tiktok.com/@bessan_esmail/video/7652776705601457440",
-      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/tiktok/7652776705601457440/thumbnail.webp",
-      "caption": "Healthy-looking skin starts with the right skincare routine ✨💙 I got all of these products from YesStyle, where you can find the trendiest and newest K-beauty products. Use my code BESSAN to get 12% OFF on all orders over US$39. Valid for 1 month. @user13340832820 @YesStyle @yesstyle_mena  #skin1004 #TECA #centella #koreanskincare #skincare",
-      "disclosed": false,
-      "matchedOn": [
-        "caption"
-      ],
-      "mention": {
-        "sourceId": "cnt_9009172e95de1a935d7bac30c439",
-        "field": "caption",
-        "text": "Healthy-looking skin starts with the right skincare routine ✨💙 I got all of these products from YesStyle, where you can find the trendiest and newest K-beauty products."
-      }
-    },
-    {
-      "id": "cnt_490052c01be83365706aac368d9e",
-      "platform": "instagram",
-      "creatorHandle": "qamaraltaiy",
-      "creatorName": "Qamar Altaey 🌙 قمر الطائي",
-      "creatorFollowers": 6248813,
-      "views": 2722568,
-      "likes": 47004,
-      "comments": 10542,
-      "publishedAt": "2026-05-08T19:03:40.000Z",
-      "url": "https://www.instagram.com/p/DYFrSAHOPJI/",
-      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DYFrSAHOPJI/thumbnail.webp",
-      "caption": "بنات اي منتجات بشرة حابين تشتروها ومو عارفين من وين \"yesstyle” كلشي عندهم اصلي وجبتلكم كود خصم 12% 😍😍 الكود : QAMARPDRN\n@yesstyle @yesstyle_mena #yesstyle",
-      "disclosed": false,
-      "matchedOn": [
-        "caption"
-      ],
-      "mention": {
-        "sourceId": "cnt_490052c01be83365706aac368d9e",
-        "field": "caption",
-        "text": "بنات اي منتجات بشرة حابين تشتروها ومو عارفين من وين \"yesstyle” كلشي عندهم اصلي وجبتلكم كود خصم 12% 😍😍 الكود : QAMARPDRN"
+        "text": "جاوبت اكثر اسئلة وصلتني عن هالمنتج؟ 💛 Can be found on Amazon and YesStyle @Arencia #arencia"
       }
     },
     {
@@ -132,26 +65,95 @@
       }
     },
     {
-      "id": "cnt_25f7895d264bb1c84177ffb51e9e",
+      "id": "cnt_0ec37944b0d2bb38627f52124af5",
       "platform": "tiktok",
-      "creatorHandle": "noorstars",
-      "creatorName": "noorstars",
-      "creatorFollowers": 12661375,
-      "views": 1400000,
-      "likes": 58500,
-      "comments": 926,
-      "publishedAt": "2026-09-10T16:36:39.000Z",
-      "url": "https://www.tiktok.com/@noorstars/video/7683946381375048991",
-      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/tiktok/7683946381375048991/thumbnail.webp",
-      "caption": "جاوبت اكثر اسئلة وصلتني عن هالمنتج؟ 💛 Can be found on Amazon and YesStyle @Arencia #arencia",
+      "creatorHandle": "lana_mohd89",
+      "creatorName": "𝑳𝑨𝑵𝑨 🤍",
+      "creatorFollowers": 14634802,
+      "views": 20300000,
+      "likes": 353900,
+      "comments": 7917,
+      "publishedAt": "2026-06-24T16:46:31.000Z",
+      "url": "https://www.tiktok.com/@lana_mohd89/video/7655004327303531794",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/tiktok/7655004327303531794/thumbnail.webp",
+      "caption": "خدو كلشي و عطوني arencia vitamin c booster shot 🥹🎀  #Arencia #vitaminCboostershot #amazonfinds #yesstyle  @arencia_mena",
       "disclosed": false,
       "matchedOn": [
         "caption"
       ],
       "mention": {
-        "sourceId": "cnt_25f7895d264bb1c84177ffb51e9e",
+        "sourceId": "cnt_0ec37944b0d2bb38627f52124af5",
         "field": "caption",
-        "text": "جاوبت اكثر اسئلة وصلتني عن هالمنتج؟ 💛 Can be found on Amazon and YesStyle @Arencia #arencia"
+        "text": "خدو كلشي و عطوني arencia vitamin c booster shot 🥹🎀  #Arencia #vitaminCboostershot #amazonfinds #yesstyle  @arencia_mena"
+      }
+    },
+    {
+      "id": "cnt_9009172e95de1a935d7bac30c439",
+      "platform": "tiktok",
+      "creatorHandle": "bessan_esmail",
+      "creatorName": "بيسان اسماعيل - Bessan Ismail",
+      "creatorFollowers": 20502670,
+      "views": 4400000,
+      "likes": 88800,
+      "comments": 6041,
+      "publishedAt": "2026-06-18T16:42:12.000Z",
+      "url": "https://www.tiktok.com/@bessan_esmail/video/7652776705601457440",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/tiktok/7652776705601457440/thumbnail.webp",
+      "caption": "Healthy-looking skin starts with the right skincare routine ✨💙 I got all of these products from YesStyle, where you can find the trendiest and newest K-beauty products. Use my code BESSAN to get 12% OFF on all orders over US$39. Valid for 1 month. @user13340832820 @YesStyle @yesstyle_mena  #skin1004 #TECA #centella #koreanskincare #skincare",
+      "disclosed": false,
+      "matchedOn": [
+        "caption"
+      ],
+      "mention": {
+        "sourceId": "cnt_9009172e95de1a935d7bac30c439",
+        "field": "caption",
+        "text": "Healthy-looking skin starts with the right skincare routine ✨💙 I got all of these products from YesStyle, where you can find the trendiest and newest K-beauty products."
+      }
+    },
+    {
+      "id": "cnt_7a3fef6e1245c542b7c4d8f3a03a",
+      "platform": "instagram",
+      "creatorHandle": "re._.nna",
+      "creatorName": "|• رينا |• 🌸",
+      "creatorFollowers": 4135213,
+      "views": 6386505,
+      "likes": 182506,
+      "comments": 893,
+      "publishedAt": "2026-05-18T19:32:11.000Z",
+      "url": "https://www.instagram.com/p/DYfeA8rCt4u/",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DYfeA8rCt4u/thumbnail.webp",
+      "caption": "get unready with Renna ✨ \nاستعملت كل المنتجات الكورية الاصلية من موقع @yesstyle @yesstyle_mena \nتخفيضات العيد تبدا غدا ان شاءالله 😍\nمن May 19-24\nUse RENNAEID get 15% off استعملو كود الخصم",
+      "disclosed": false,
+      "matchedOn": [
+        "caption"
+      ],
+      "mention": {
+        "sourceId": "cnt_7a3fef6e1245c542b7c4d8f3a03a",
+        "field": "caption",
+        "text": "استعملت كل المنتجات الكورية الاصلية من موقع @yesstyle @yesstyle_mena"
+      }
+    },
+    {
+      "id": "cnt_490052c01be83365706aac368d9e",
+      "platform": "instagram",
+      "creatorHandle": "qamaraltaiy",
+      "creatorName": "Qamar Altaey 🌙 قمر الطائي",
+      "creatorFollowers": 6248813,
+      "views": 2722568,
+      "likes": 47004,
+      "comments": 10542,
+      "publishedAt": "2026-05-08T19:03:40.000Z",
+      "url": "https://www.instagram.com/p/DYFrSAHOPJI/",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DYFrSAHOPJI/thumbnail.webp",
+      "caption": "بنات اي منتجات بشرة حابين تشتروها ومو عارفين من وين \"yesstyle” كلشي عندهم اصلي وجبتلكم كود خصم 12% 😍😍 الكود : QAMARPDRN\n@yesstyle @yesstyle_mena #yesstyle",
+      "disclosed": false,
+      "matchedOn": [
+        "caption"
+      ],
+      "mention": {
+        "sourceId": "cnt_490052c01be83365706aac368d9e",
+        "field": "caption",
+        "text": "بنات اي منتجات بشرة حابين تشتروها ومو عارفين من وين \"yesstyle” كلشي عندهم اصلي وجبتلكم كود خصم 12% 😍😍 الكود : QAMARPDRN"
       }
     }
   ],

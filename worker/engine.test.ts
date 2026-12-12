@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import dusitCase from '../data/cases/dusit-thani-dubai.json';
 import realSample from '../fixtures/test/real-sample.json';
 import yesstyleCase from '../data/cases/yesstyle.json';
-import { buildReceipt, extractCodeMentions, extractSubject } from './engine';
+import { buildReceipt, extractCodeMentions, extractSubject, queryVariants } from './engine';
+import { findSavedCase, findUpdatedSavedCase } from './saved-cases';
+import { textSearchBody } from './search';
 
 type SavedSource = {
   id: string;
@@ -46,6 +48,60 @@ describe('extractSubject', () => {
   });
 });
 
+describe('queryVariants', () => {
+  it('normalizes order, locations, punctuation, and hashtags', () => {
+    const keys = ['canteen beach', 'Beach Canteen Dubai', 'beach canteen?'].map((query) => queryVariants(query).key);
+    expect(keys).toEqual(['beach canteen', 'beach canteen', 'beach canteen']);
+    expect(queryVariants('Beach Canteen Dubai').core).toBe('beach canteen');
+    expect(queryVariants('dubai mall').core).toBe('dubai mall');
+    const hashtagQuery = queryVariants('#BeachCanteen');
+    expect(hashtagQuery.core).toBe('beachcanteen');
+    expect(hashtagQuery.hashtags.slice(0, 2)).toEqual(['#beachcanteen', '#beachcanteendubai']);
+    expect(hashtagQuery.hashtags[2]).toMatch(/^#beachcanteen\d{4}$/);
+  });
+});
+
+describe('saved-case matching', () => {
+  const savedCase = {
+    id: 'beach-canteen',
+    query: 'Is Etisalat Beach Canteen back?',
+    subject: 'Etisalat Beach Canteen',
+    aliases: ['Beach Canteen'],
+  };
+
+  it('matches aliases before a live lookup and returns updated-case metadata by normalized query', () => {
+    expect(findSavedCase('Canteen Beach', [savedCase])).toBe(savedCase);
+    expect(findUpdatedSavedCase(
+      { mode: 'live', query: 'beach canteen', subject: 'beach canteen' },
+      [savedCase],
+    )).toEqual({
+      id: 'beach-canteen',
+      subject: 'Etisalat Beach Canteen',
+      question: 'Is Etisalat Beach Canteen back?',
+    });
+    expect(findUpdatedSavedCase(
+      { mode: 'saved', query: 'beach canteen', subject: 'beach canteen' },
+      [savedCase],
+    )).toBeUndefined();
+  });
+});
+
+describe('textSearchBody', () => {
+  it('uses the bounded search budget and includes video format in each group', () => {
+    const body = textSearchBody(queryVariants('Beach Canteen Dubai'));
+    const [caption, spoken, onscreen, hashtag] = body.queries;
+    expect(body.limit).toBe(24);
+    expect(body.sort).toEqual([{ by: 'publishedAt', direction: 'desc' }]);
+    expect(body.queries.map(({ name }) => name)).toEqual(['caption', 'spoken', 'onscreen', 'hashtag']);
+    expect(body.queries.map(({ filters }) => filters.format)).toEqual(body.queries.map(() => ({ includes: ['video'] })));
+    expect(caption?.filters.caption?.includesFuzzy?.values).toEqual(['beach canteen']);
+    expect(spoken?.filters.transcript?.includesExactly?.values).toEqual(['beach canteen']);
+    expect(onscreen?.filters.onScreenText?.includesExactly?.values).toEqual(['beach canteen']);
+    expect(hashtag?.filters.hashtags?.includesExactly?.values).toEqual(queryVariants('Beach Canteen').hashtags);
+    expect(body.limit * 2 + 2 * 24).toBeLessThanOrEqual(96);
+  });
+});
+
 describe('extractCodeMentions', () => {
   it('extracts codes and terms only when the same sentence names the subject', () => {
     expect(extractCodeMentions('Discount Code 11% : CAMRO1 for @Centrepoint Stores ME, 11% off until July.', 'Centrepoint')).toEqual([
@@ -75,6 +131,138 @@ describe('buildReceipt', () => {
     expect(receipt.sources[0].url).toBe('https://www.tiktok.com/@amazonwebservices/video/7708305036656397581');
     expect(receipt.sources[0].matchedOn).toEqual(['caption']);
     expect(receipt.sources[0].mention?.text).toContain('NFL Big Data Bowl');
+  });
+
+  it('merges relevant basic rows, keeps only phrase matches, and counts quoted rows', () => {
+    const detail = {
+      id: 'detail-beach',
+      platform: 'instagram',
+      platformId: 'BeachDetail01',
+      profileHandle: 'beachcanteen',
+      viewsCount: 500,
+      publishedAt: '2026-06-20T12:00:00.000Z',
+      caption: 'Beach Canteen is back for summer.',
+    };
+    const basic = [
+      {
+        id: 'basic-shadow',
+        platform: 'instagram',
+        platformId: 'BeachDetail01',
+        profileHandle: 'beachcanteen',
+        viewsCount: 9999,
+        publishedAt: '2026-06-21T12:00:00.000Z',
+        caption: 'beach day',
+      },
+      {
+        id: 'basic-reopening',
+        platform: 'tiktok',
+        platformId: '1000000000000000001',
+        profileHandle: 'beachupdates',
+        viewsCount: 200,
+        publishedAt: '2026-06-19T12:00:00.000Z',
+        caption: 'Reopening of Beach Canteen',
+      },
+      {
+        id: 'basic-vibes',
+        platform: 'instagram',
+        platformId: 'BeachVibes01',
+        profileHandle: 'localguide',
+        viewsCount: 150,
+        publishedAt: '2026-06-18T12:00:00.000Z',
+        caption: 'canteen beach vibes',
+      },
+      {
+        id: 'basic-spoken',
+        platform: 'tiktok',
+        platformId: '1000000000000000002',
+        profileHandle: 'foodtalk',
+        viewsCount: 100,
+        publishedAt: '2026-06-17T12:00:00.000Z',
+        caption: 'A quick visit today.',
+        matchedQueries: ['spoken'],
+      },
+      {
+        id: 'basic-trigg',
+        platform: 'instagram',
+        platformId: 'CanteenTrigg01',
+        profileHandle: 'triggbeach',
+        viewsCount: 80,
+        publishedAt: '2026-06-16T12:00:00.000Z',
+        caption: 'December days at Canteen Trigg … the beach just steps away',
+      },
+      {
+        id: 'basic-punctuation',
+        platform: 'instagram',
+        platformId: 'MesaieedBeach01',
+        profileHandle: 'mesaieeddays',
+        viewsCount: 70,
+        publishedAt: '2026-06-15T12:00:00.000Z',
+        caption: 'Mesaieed Beach! ✨ Canteen serves',
+      },
+      {
+        id: 'basic-beach-day',
+        platform: 'tiktok',
+        platformId: '1000000000000000003',
+        profileHandle: 'beachday',
+        viewsCount: 60,
+        publishedAt: '2026-06-14T12:00:00.000Z',
+        caption: 'beach day',
+      },
+      {
+        id: 'basic-no-views',
+        platform: 'instagram',
+        platformId: 'BeachNoViews01',
+        profileHandle: 'beachnoviews',
+        viewsCount: null,
+        publishedAt: '2026-06-13T12:00:00.000Z',
+        caption: 'Beach Canteen posts',
+      },
+    ];
+    const receipt = buildReceipt({
+      id: 'beach-merge-test',
+      query: 'Beach Canteen',
+      subject: 'Beach Canteen',
+      mode: 'live',
+      results: [detail],
+      basicResults: basic,
+      totalMatches: 9,
+      creditsSpent: 0,
+    });
+    expect(receipt.sources.map(({ id }) => id)).toEqual([
+      'detail-beach',
+      'basic-reopening',
+      'basic-vibes',
+      'basic-spoken',
+    ]);
+    expect(receipt.sources.find(({ id }) => id === 'basic-reopening')?.matchedOn).toContain('caption');
+    expect(receipt.sources.find(({ id }) => id === 'detail-beach')?.caption).toBe('Beach Canteen is back for summer.');
+    expect(receipt.counts.quoted).toBe(1);
+    expect(receipt.counts.relevanceExcluded).toBe(3);
+    expect(receipt.counts.incompleteExcluded).toBe(1);
+  });
+
+  it('keeps curated basic rows explicitly selected by includeIds', () => {
+    const receipt = buildReceipt({
+      id: 'curated-basic-test',
+      query: 'Beach Canteen',
+      subject: 'Beach Canteen',
+      mode: 'saved',
+      results: [],
+      basicResults: [{
+        id: 'curated-source',
+        platform: 'instagram',
+        platformId: 'BeachCuration01',
+        profileHandle: 'retropia.ae',
+        viewsCount: 1800,
+        publishedAt: '2026-12-10T13:37:52.000Z',
+        caption: 'Doors open! @beachcanteenofficial. Open from 4 till midnight.',
+      }],
+      includeSourceIds: ['curated-source'],
+      totalMatches: 1,
+      creditsSpent: 0,
+    });
+    expect(receipt.sources.map(({ id }) => id)).toEqual(['curated-source']);
+    expect(receipt.counts.relevanceExcluded).toBe(0);
   });
 
   it('keeps the BESSAN validity sentence and marks its month window as passed', () => {

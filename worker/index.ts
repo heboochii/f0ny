@@ -1,7 +1,9 @@
 import savedCaseIndex from '../data/cases/index.json';
 import type { Platform, Receipt } from '../shared/types';
-import { buildReceipt, extractSubject } from './engine';
+import { buildReceipt, extractSubject, isRelevantBasicResult, queryVariants, type QueryVariants } from './engine';
 import { Ledger } from './ledger';
+import { textSearchBody } from './search';
+import { findSavedCase, findUpdatedSavedCase } from './saved-cases';
 
 export { Ledger };
 
@@ -82,6 +84,37 @@ function savedSuggestions(query: string): Array<{ id: string; subject: string }>
     .map(({ id, subject }) => ({ id, subject }));
 }
 
+function textDetailRows(rows: unknown[], variants: QueryVariants): Array<Record<string, unknown>> {
+  const recent = rows
+    .filter((row) => {
+      if (!row || typeof row !== 'object' || !isRelevantBasicResult(row, variants)) return false;
+      const record = row as Record<string, unknown>;
+      return typeof record.platformId === 'string' && typeof record.platform === 'string' &&
+        Boolean(record.profileId ?? record.profileHandle);
+    })
+    .map((row) => row as Record<string, unknown>)
+    .sort((a, b) => (Date.parse(String(b.publishedAt ?? '')) || 0) - (Date.parse(String(a.publishedAt ?? '')) || 0));
+  const creatorKey = (row: Record<string, unknown>) => String(row.profileId ?? row.profileHandle ?? '').toLowerCase();
+  const platform = (row: Record<string, unknown>) => String(row.platform ?? '').toLowerCase();
+  const instagram = recent.find((row) => platform(row).includes('instagram') && creatorKey(row));
+  const tiktok = recent.find((row) =>
+    platform(row).includes('tiktok') && creatorKey(row) && creatorKey(row) !== (instagram ? creatorKey(instagram) : ''),
+  );
+  let selected: Array<Record<string, unknown>> = [];
+  if (instagram && tiktok) selected = [instagram, tiktok];
+  else {
+    const creators = new Set<string>();
+    for (const row of recent) {
+      const creator = creatorKey(row);
+      if (!creator || creators.has(creator)) continue;
+      creators.add(creator);
+      selected.push(row);
+      if (selected.length === 2) break;
+    }
+  }
+  return selected.sort((a, b) => (Date.parse(String(b.publishedAt ?? '')) || 0) - (Date.parse(String(a.publishedAt ?? '')) || 0));
+}
+
 function normalizedInput(input: string, platformRef: PlatformRef | null): string {
   if (!platformRef) return input.trim().toLowerCase().replace(/\s+/g, ' ');
   try {
@@ -102,21 +135,6 @@ function randomId(): string {
   const bytes = new Uint8Array(10);
   crypto.getRandomValues(bytes);
   return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join('');
-}
-
-function textSearchBody(subject: string) {
-  return {
-    projection: 'basic',
-    limit: 12,
-    sort: [{ by: 'viewsCount', direction: 'desc' }],
-    operator: 'or',
-    queries: [
-      { name: 'spoken', operator: 'and', filters: { transcript: { includesExactly: { values: [subject] } } } },
-      { name: 'caption', operator: 'and', filters: { caption: { includesExactly: { values: [subject] } } } },
-      { name: 'onscreen', operator: 'and', filters: { onScreenText: { includesExactly: { values: [subject] } } } },
-      { name: 'hashtag', operator: 'and', filters: { hashtags: { includesExactly: { values: [`#${subject.replace(/\s+/g, '').toLowerCase()}`] } } } },
-    ],
-  };
 }
 
 async function orianeSearch(env: Env, body: Record<string, unknown>): Promise<{ response: OrianeResult; cost: number }> {
@@ -154,6 +172,15 @@ function receiptsResponse(status: string, message: string, creditsSpent: number,
   return json(value);
 }
 
+function textNoMatchResponse(variants: QueryVariants, creditsSpent: number): Response {
+  return json({
+    status: 'no_match',
+    message: `We searched captions, speech, on-screen text and ${variants.hashtags.join(', ')} for "${variants.core}". Nothing indexed matched. Try the name exactly as it is written, or the official account.`,
+    creditsSpent,
+    searched: { terms: [variants.core], hashtags: variants.hashtags },
+  });
+}
+
 async function handleCheck(request: Request, env: Env, ledger: DurableObjectStub<Ledger>): Promise<Response> {
   let body: { q?: unknown };
   try {
@@ -165,6 +192,18 @@ async function handleCheck(request: Request, env: Env, ledger: DurableObjectStub
     return receiptsResponse('error', 'Enter a query of up to 300 characters.', 0);
   }
   const query = body.q.trim();
+  const urlQuery = looksLikeUrl(query);
+  const platformRef = urlQuery ? toPlatformRef(query) : null;
+  let subject = '';
+  let variants: QueryVariants | null = null;
+  if (!urlQuery) {
+    subject = extractSubject(query);
+    if (subject) {
+      variants = queryVariants(subject);
+      const matchingSaved = findSavedCase(subject, savedCases);
+      if (matchingSaved) return json({ status: 'ok', receipt: matchingSaved, creditsSpent: 0 });
+    }
+  }
   const configuredUnlock = env.OWNER_UNLOCK;
   const suppliedUnlock = request.headers.get('x-f0ny-unlock') ?? '';
   const unlocked = Boolean(configuredUnlock && constantTimeEqual(suppliedUnlock, configuredUnlock));
@@ -172,12 +211,12 @@ async function handleCheck(request: Request, env: Env, ledger: DurableObjectStub
     return json({ status: 'locked', saved: savedSuggestions(query), creditsSpent: 0 });
   }
 
-  const platformRef = looksLikeUrl(query) ? toPlatformRef(query) : null;
-  if (looksLikeUrl(query) && !platformRef) return receiptsResponse('unsupported_url', 'Paste a TikTok, YouTube, or Instagram video URL.', 0);
-  const subject = platformRef ? query : extractSubject(query);
+  if (urlQuery && !platformRef) return receiptsResponse('unsupported_url', 'Paste a TikTok, YouTube, or Instagram video URL.', 0);
+  if (platformRef) subject = query;
   if (!subject) return receiptsResponse('need_subject', 'Tell us the product or place to check.', 0);
+  if (!platformRef) variants ??= queryVariants(subject);
 
-  const cacheKey = await digest(normalizedInput(query, platformRef));
+  const cacheKey = await digest(platformRef ? normalizedInput(query, platformRef) : variants!.key);
   try {
     const cachedId = await ledger.cacheGet(cacheKey);
     if (cachedId) {
@@ -193,11 +232,35 @@ async function handleCheck(request: Request, env: Env, ledger: DurableObjectStub
   try {
     reservation = await ledger.reserve(worst, unlocked);
   } catch {
-    return receiptsResponse('budget_exhausted', 'The shared ledger is unavailable; no search was made.', 0, savedCases.map(({ id, subject: savedSubject }) => ({ id, subject: savedSubject })));
+    return receiptsResponse(
+      'error',
+      'Live search is unavailable right now, so nothing was searched. Saved examples still open.',
+      0,
+      savedCases.map(({ id, subject: savedSubject }) => ({ id, subject: savedSubject })),
+    );
   }
   if (!reservation.id) {
-    if (reservation.reason === 'rate') return receiptsResponse('rate_limited', 'The live check limit has been reached. Try again later.', 0);
-    return receiptsResponse('budget_exhausted', 'The live-check budget is exhausted.', 0, savedCases.map(({ id, subject: savedSubject }) => ({ id, subject: savedSubject })));
+    if (reservation.reason === 'minute') {
+      return json({
+        status: 'rate_limited',
+        message: 'Live search is busy right now. Try again in about a minute. Saved examples open instantly.',
+        retryAfterSeconds: 60,
+        creditsSpent: 0,
+      });
+    }
+    if (reservation.reason === 'day') {
+      return receiptsResponse(
+        'rate_limited',
+        'Live search has reached today’s limit. It reopens at 04:00 Dubai time (midnight UTC). Saved examples and shared links still work.',
+        0,
+      );
+    }
+    return receiptsResponse(
+      'budget_exhausted',
+      'Live search has used its full allowance for this demo. Saved examples, shared links and recent searches still open.',
+      0,
+      savedCases.map(({ id, subject: savedSubject }) => ({ id, subject: savedSubject })),
+    );
   }
 
   let actual = 0;
@@ -213,48 +276,66 @@ async function handleCheck(request: Request, env: Env, ledger: DurableObjectStub
       actual += firstResult.cost;
       basic = firstResult.response;
     } else {
-      const firstResult = await orianeSearch(env, textSearchBody(subject));
+      const firstResult = await orianeSearch(env, textSearchBody(variants!));
       actual += firstResult.cost;
       basic = firstResult.response;
     }
     const matches = basic.data?.results ?? [];
     const totalMatches = basic.metadata?.pagination?.totalCount ?? matches.length;
+    const relevantMatches = platformRef
+      ? matches
+      : matches.filter((item) => isRelevantBasicResult(item, variants!));
     const noMatch = platformRef
       ? "We haven't indexed that video, so we haven't analysed it. Tell us the product or place instead."
-      : `No indexed videos mention "${subject}". Try the brand or venue name exactly as it is written.`;
-    if (!matches.length) {
+      : '';
+    if (!matches.length || (!platformRef && !relevantMatches.length)) {
       await ledger.settle(reservation.id, actual);
-      return receiptsResponse('no_match', noMatch, actual);
+      return platformRef
+        ? receiptsResponse('no_match', noMatch, actual)
+        : textNoMatchResponse(variants!, actual);
     }
 
-    const creators = new Set<string>();
     const refs: PlatformRef[] = [];
-    for (const item of matches) {
-      if (!item || typeof item !== 'object') continue;
-      const record = item as Record<string, unknown>;
-      const creator = String(record.profileId ?? record.profileHandle ?? '');
-      if (creator && creators.has(creator)) continue;
-      if (creator) creators.add(creator);
-      const resultPlatform = typeof record.platform === 'string' ? record.platform.toLowerCase() : '';
-      const platform = resultPlatform.includes('tiktok') ? 'tiktok' : resultPlatform.includes('youtube') ? 'youtube' : resultPlatform.includes('instagram') ? 'instagram' : null;
-      const platformId = typeof record.platformId === 'string' ? record.platformId : null;
-      if (platform && platformId && !refs.some((ref) => ref.platform === platform && ref.platformId === platformId)) {
-        refs.push({ platform, platformId });
+    let detailRows: unknown[] = [];
+    if (platformRef) {
+      const creators = new Set<string>();
+      for (const item of matches) {
+        if (!item || typeof item !== 'object') continue;
+        const record = item as Record<string, unknown>;
+        const creator = String(record.profileId ?? record.profileHandle ?? '');
+        if (creator && creators.has(creator)) continue;
+        if (creator) creators.add(creator);
+        const resultPlatform = typeof record.platform === 'string' ? record.platform.toLowerCase() : '';
+        const platform = resultPlatform.includes('tiktok') ? 'tiktok' : resultPlatform.includes('youtube') ? 'youtube' : resultPlatform.includes('instagram') ? 'instagram' : null;
+        const platformId = typeof record.platformId === 'string' ? record.platformId : null;
+        if (platform && platformId && !refs.some((ref) => ref.platform === platform && ref.platformId === platformId)) {
+          refs.push({ platform, platformId });
+        }
+        if (refs.length === 1) break;
       }
-      if (refs.length === (platformRef ? 1 : 3)) break;
+    } else {
+      for (const item of textDetailRows(relevantMatches, variants!)) {
+        const resultPlatform = typeof item.platform === 'string' ? item.platform.toLowerCase() : '';
+        const platform = resultPlatform.includes('tiktok') ? 'tiktok' : resultPlatform.includes('youtube') ? 'youtube' : resultPlatform.includes('instagram') ? 'instagram' : null;
+        const platformId = typeof item.platformId === 'string' ? item.platformId : null;
+        if (platform && platformId) refs.push({ platform, platformId });
+      }
     }
-    if (!refs.length) {
+    if (platformRef && !refs.length) {
       await ledger.settle(reservation.id, actual);
       return receiptsResponse('no_match', noMatch, actual);
     }
 
-    const detailResult = await orianeSearch(env, {
-      projection: 'default',
-      limit: refs.length,
-      operator: 'and',
-      filters: { platformId: { includes: refs } },
-    });
-    actual += detailResult.cost;
+    if (refs.length) {
+      const detailResult = await orianeSearch(env, {
+        projection: 'default',
+        limit: refs.length,
+        operator: 'and',
+        filters: { platformId: { includes: refs } },
+      });
+      actual += detailResult.cost;
+      detailRows = detailResult.response.data?.results ?? [];
+    }
     const receiptId = randomId();
     // A pasted video has no product name to match on; the receipt covers that one video.
     const receipt = buildReceipt({
@@ -262,13 +343,16 @@ async function handleCheck(request: Request, env: Env, ledger: DurableObjectStub
       query,
       subject: platformRef ? '' : subject,
       mode: 'live',
-      results: detailResult.response.data?.results ?? [],
+      results: detailRows,
+      ...(!platformRef ? { basicResults: matches } : {}),
       totalMatches,
       creditsSpent: actual,
     });
     if (platformRef) {
       const only = receipt.sources[0];
       receipt.subject = only ? `@${only.creatorHandle}’s video` : 'That video';
+    } else {
+      receipt.searched = { terms: [variants!.core], hashtags: variants!.hashtags };
     }
     await ledger.settle(reservation.id, actual);
     await ledger.putReceipt(receipt.id, JSON.stringify(receipt));
@@ -297,7 +381,10 @@ export default {
         if (saved) return json({ receipt: saved, creditsSpent: 0 }, 200, cacheHeaders);
         try {
           const receipt = await ledger.getReceipt(id);
-          return receipt ? json({ receipt: JSON.parse(receipt), creditsSpent: 0 }, 200, cacheHeaders) : json({ status: 'not_found', message: 'Receipt not found.', creditsSpent: 0 }, 404);
+          if (!receipt) return json({ status: 'not_found', message: 'Receipt not found.', creditsSpent: 0 }, 404);
+          const parsed = JSON.parse(receipt) as Receipt;
+          const updated = findUpdatedSavedCase(parsed, savedCases);
+          return json({ receipt: parsed, ...(updated ? { updated } : {}), creditsSpent: 0 }, 200, cacheHeaders);
         } catch {
           return json({ status: 'not_found', message: 'Receipt not found.', creditsSpent: 0 }, 404);
         }

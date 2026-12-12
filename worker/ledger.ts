@@ -14,7 +14,7 @@ export class Ledger extends DurableObject<LedgerEnv> {
     sql.exec('CREATE TABLE IF NOT EXISTS receipts (id TEXT PRIMARY KEY, json TEXT NOT NULL)');
   }
 
-  async reserve(worst: number, owner: boolean, now = Date.now()): Promise<{ id: string | null; reason: 'budget' | 'rate' | null }> {
+  async reserve(worst: number, owner: boolean, now = Date.now()): Promise<{ id: string | null; reason: 'budget' | 'minute' | 'day' | null }> {
     try {
       return this.ctx.storage.transactionSync(() => {
         if (!Number.isSafeInteger(worst) || worst < 0) return { id: null, reason: 'budget' as const };
@@ -34,7 +34,8 @@ export class Ledger extends DurableObject<LedgerEnv> {
         const dayKey = `day:${day}`;
         const publicMinuteCount = this.counter(minuteKey);
         const checksToday = this.counter(dayKey);
-        if ((!owner && publicMinuteCount >= 4) || checksToday >= 30) return { id: null, reason: 'rate' as const };
+        if (!owner && publicMinuteCount >= 4) return { id: null, reason: 'minute' as const };
+        if (checksToday >= 30) return { id: null, reason: 'day' as const };
 
         const id = this.randomId();
         sql.exec('INSERT INTO reservations (id, worst) VALUES (?, ?)', id, worst);

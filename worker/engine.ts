@@ -40,6 +40,107 @@ export function extractSubject(query: string): string {
     .trim();
 }
 
+export type QueryVariants = { core: string; words: string[]; key: string; hashtags: string[] };
+
+export function queryVariants(subject: string): QueryVariants {
+  const normalized = subject.toLowerCase()
+    .trim()
+    .replace(/^[#@]+/, '')
+    .replace(/[^\p{L}\p{N}\s]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const originalWords = normalized ? normalized.split(' ') : [];
+  const locationWords = new Set(['dubai', 'uae', 'abu', 'dhabi', 'sharjah']);
+  const withoutLocation = originalWords.filter((word) => !locationWords.has(word));
+  const words = withoutLocation.length >= 2 ? withoutLocation : originalWords;
+  const core = words.join(' ');
+  const joined = words.join('');
+  const year = new Date().getUTCFullYear();
+  return {
+    core,
+    words,
+    key: [...words].sort().join(' '),
+    hashtags: joined ? [...new Set([`#${joined}`, `#${joined}dubai`, `#${joined}${year}`])] : [],
+  };
+}
+
+function normalizedSearchText(value: string): string {
+  return value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function phraseSegments(value: string): string[] {
+  return value.toLowerCase()
+    .split(/[^\p{L}\p{N}\s]+/gu)
+    .map(normalizedSearchText)
+    .filter(Boolean);
+}
+
+function queryPhrases(words: string[]): string[] {
+  if (words.length > 3) return [words.join(' ')];
+  const result: string[] = [];
+  const visit = (remaining: string[], prefix: string[]) => {
+    if (!remaining.length) {
+      result.push(prefix.join(' '));
+      return;
+    }
+    for (let index = 0; index < remaining.length; index += 1) {
+      visit([...remaining.slice(0, index), ...remaining.slice(index + 1)], [...prefix, remaining[index]]);
+    }
+  };
+  visit(words, []);
+  return [...new Set(result)];
+}
+
+function containsQueryPhrase(value: string, variants: QueryVariants): boolean {
+  if (!variants.words.length) return false;
+  const phrases = queryPhrases(variants.words);
+  const joined = variants.words.join('');
+  return phraseSegments(value).some((segment) => {
+    const padded = ` ${segment} `;
+    return phrases.some((phrase) => padded.includes(` ${phrase} `)) || segment.split(' ').includes(joined);
+  });
+}
+
+function hashtagValues(record: RecordData): string[] {
+  const value = record.hashtags;
+  const values = Array.isArray(value) ? value : typeof value === 'string' ? [value] : [];
+  return values.flatMap((item) => {
+    if (typeof item === 'string') return [item.toLowerCase().trim()];
+    if (item && typeof item === 'object') {
+      const hashtag = (item as RecordData).name ?? (item as RecordData).hashtag;
+      return typeof hashtag === 'string' ? [hashtag.toLowerCase().trim()] : [];
+    }
+    return [];
+  });
+}
+
+function basicMatchFields(record: RecordData, variants: QueryVariants): string[] {
+  const caption = valueText(record, 'caption', 'description') ?? '';
+  const title = valueText(record, 'title') ?? '';
+  const hashtags = hashtagValues(record);
+  const corpus = [caption, title, hashtags.join(' ')].filter(Boolean).join(' ');
+  const matches: string[] = [];
+  if (containsQueryPhrase(corpus, variants)) {
+    if (containsQueryPhrase(caption, variants)) matches.push('caption');
+    if (containsQueryPhrase(title, variants)) matches.push('title');
+    if (containsQueryPhrase(hashtags.join(' '), variants)) matches.push('hashtag');
+    if (!matches.length) matches.push('caption');
+  }
+  if (hashtags.some((hashtag) => variants.hashtags.includes(hashtag))) matches.push('hashtag');
+  const matchedQueries = Array.isArray(record.matchedQueries)
+    ? record.matchedQueries.map((value) => String(value).toLowerCase())
+    : typeof record.matchedQueries === 'string'
+      ? [record.matchedQueries.toLowerCase()]
+      : [];
+  if (matchedQueries.includes('spoken')) matches.push('transcript');
+  if (matchedQueries.includes('onscreen')) matches.push('onScreenText');
+  return [...new Set(matches)];
+}
+
+export function isRelevantBasicResult(value: unknown, variants: QueryVariants): boolean {
+  return basicMatchFields(asObject(value), variants).length > 0;
+}
+
 function originalUrl(record: RecordData, platform: Platform, handle: string, platformId: string): string | null {
   if (platform === 'tiktok') return `https://www.tiktok.com/@${handle}/video/${platformId}`;
   if (platform === 'youtube') return `https://www.youtube.com/watch?v=${platformId}`;
@@ -422,19 +523,49 @@ export function buildReceipt(input: {
   subject: string;
   mode: 'saved' | 'live';
   results: unknown[];
+  basicResults?: unknown[];
+  includeSourceIds?: string[];
   totalMatches: number;
   creditsSpent: number;
   createdAt?: string;
 }): Receipt {
   const sources: Source[] = [];
-  const internal: Array<{ source: Source; record: RecordData; profileKey: string; audioKey: string | null; duration: number | null }> = [];
+  const internal: Array<{ source: Source; record: RecordData; profileKey: string; audioKey: string | null; duration: number | null; isDetail: boolean; curatedIncluded: boolean }> = [];
   const createdAt = input.createdAt ?? new Date().toISOString();
   const subjectless = !normalizeMatch(input.subject) || /^(?:https?:\/\/|www\.)/i.test(input.subject);
   const subject = subjectless ? '' : input.subject;
   const normalizedSubject = normalizeMatch(subject);
+  const variants = queryVariants(subject);
+  const includeSourceIds = new Set(input.includeSourceIds ?? []);
   let incompleteExcluded = 0;
+  let relevanceExcluded = 0;
 
-  for (const item of input.results) {
+  type MergedRow = { item: unknown; isDetail: boolean; basicItem?: unknown };
+  const keyed = new Map<string, MergedRow>();
+  const unkeyed: MergedRow[] = [];
+  const mergeRows = (rows: unknown[], isDetail: boolean) => {
+    for (const item of rows) {
+      const record = flattenMedia(asObject(item));
+      const platform = platformOf(first(record, 'platform', 'platformName'));
+      const platformId = valueText(record, 'platformId');
+      if (!platform || !platformId) {
+        unkeyed.push({ item, isDetail });
+        continue;
+      }
+      const key = `${platform}|${platformId}`;
+      const existing = keyed.get(key);
+      if (isDetail) {
+        keyed.set(key, { item, isDetail, basicItem: existing?.basicItem ?? (existing && !existing.isDetail ? existing.item : undefined) });
+      } else if (!existing) {
+        keyed.set(key, { item, isDetail });
+      }
+    }
+  };
+  mergeRows(input.basicResults ?? [], false);
+  mergeRows(input.results, true);
+  const mergedRows = [...unkeyed, ...keyed.values()];
+
+  for (const { item, isDetail, basicItem } of mergedRows) {
     const record = flattenMedia(asObject(item));
     const handle = valueText(record, 'profileHandle', 'creatorHandle', 'username');
     const platform = platformOf(first(record, 'platform', 'platformName'));
@@ -446,9 +577,20 @@ export function buildReceipt(input: {
       incompleteExcluded += 1;
       continue;
     }
+    const relevanceRecord = basicItem ? flattenMedia(asObject(basicItem)) : record;
+    const sourceId = valueText(record, 'id', 'contentId') ?? platformId;
+    const basicSourceId = basicItem
+      ? valueText(flattenMedia(asObject(basicItem)), 'id', 'contentId', 'platformId')
+      : null;
+    const curatedIncluded = includeSourceIds.has(sourceId) || (basicSourceId !== null && includeSourceIds.has(basicSourceId));
+    const relevance = isDetail && !basicItem ? [] : basicMatchFields(relevanceRecord, variants);
+    if (!isDetail && !relevance.length && !curatedIncluded) {
+      relevanceExcluded += 1;
+      continue;
+    }
 
     const profile = asObject(first(record, 'profile', 'creator'));
-    const id = valueText(record, 'id', 'contentId') ?? platformId;
+    const id = sourceId;
     const caption = valueText(record, 'caption', 'description');
     const thumbnailUrl = valueText(record, 'thumbnailMediaUrl', 'thumbnailUrl');
     const source: Source = {
@@ -484,17 +626,24 @@ export function buildReceipt(input: {
         }
       }
     }
+    if (relevance.length) source.matchedOn = [...new Set([...source.matchedOn, ...relevance])];
     internal.push({
       source,
       record,
       profileKey: creatorId,
       audioKey: valueText(record, 'audioPlatformId', 'musicId', 'soundId'),
       duration: valueNumber(record, 'duration', 'durationSeconds', 'mediaDuration'),
+      isDetail,
+      curatedIncluded,
     });
   }
 
-  const unnamed = subjectless ? 0 : internal.filter((entry) => entry.source.matchedOn.length === 0).length;
-  const named = subjectless ? internal : internal.filter((entry) => entry.source.matchedOn.length > 0);
+  const unnamed = subjectless ? 0 : internal.filter((entry) =>
+    entry.isDetail && entry.source.matchedOn.length === 0 && !entry.curatedIncluded,
+  ).length;
+  const named = subjectless ? internal : internal.filter((entry) =>
+    !entry.isDetail || entry.source.matchedOn.length > 0 || entry.curatedIncluded,
+  );
   const chosen: typeof internal = [];
   const seenCaptions = new Set<string>();
   const seenAudio = new Set<string>();
@@ -515,6 +664,7 @@ export function buildReceipt(input: {
   }
   const removed = named.length - chosen.length;
   sources.push(...chosen.map(({ source }) => source));
+  sources.sort((a, b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0));
 
   const codesByName = new Map<string, Code>();
   const codeExcerptSentences = new Set<string>();
@@ -613,7 +763,7 @@ export function buildReceipt(input: {
 
   // One person posting on two platforms is one creator.
   const creators = new Set(chosen.map(({ source }) => source.creatorHandle.toLowerCase()));
-  const platforms = [...new Set(sources.map(({ platform }) => platform))];
+  const platforms = [...new Set(chosen.map(({ source }) => source.platform))];
   const takeaways = buildTakeaways({
     codes,
     chosen: chosen.map(({ source, record }) => ({ source, record })),
@@ -635,6 +785,8 @@ export function buildReceipt(input: {
       reuploadsRemoved: removed,
       incompleteExcluded,
       totalMatches: input.totalMatches,
+      quoted: chosen.filter(({ isDetail }) => isDetail).length,
+      relevanceExcluded,
     },
     sources,
     codes,

@@ -13,9 +13,34 @@
     ],
     "reuploadsRemoved": 0,
     "incompleteExcluded": 0,
-    "totalMatches": 1728
+    "totalMatches": 1728,
+    "quoted": 3,
+    "relevanceExcluded": 0
   },
   "sources": [
+    {
+      "id": "cnt_1e17685e626238c2b858043522c7",
+      "platform": "instagram",
+      "creatorHandle": "njoudsh1",
+      "creatorName": "نجود بنت مشعل",
+      "creatorFollowers": 1534845,
+      "views": 15967220,
+      "likes": 3,
+      "comments": 21,
+      "publishedAt": "2026-09-11T17:57:52.000Z",
+      "url": "https://www.instagram.com/p/DdJ_rrhqznL/",
+      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DdJ_rrhqznL/thumbnail.webp",
+      "caption": "Nothing makes me prouder than celebrating where I come from 🇸🇦💚\n\nSharing my favorite picks for Saudi National Day on Centrepoint Online ✨ Shop my edit and use code **CNJOUD11**.\n\n#SaudiNationalDay #CentrepointME #TheNjoudEdit",
+      "disclosed": false,
+      "matchedOn": [
+        "caption"
+      ],
+      "mention": {
+        "sourceId": "cnt_1e17685e626238c2b858043522c7",
+        "field": "caption",
+        "text": "Sharing my favorite picks for Saudi National Day on Centrepoint Online ✨ Shop my edit and use code **CNJOUD11**."
+      }
+    },
     {
       "id": "cnt_0e8a5ef9ebd3fe8c351d7250f49f",
       "platform": "tiktok",
@@ -60,29 +85,6 @@
         "sourceId": "cnt_828fcf3b51c9f85fa162997088b6",
         "field": "caption",
         "text": "Shop @Centrepoint Stores ME and use my code CRENEE11 for an extra 11% OFF."
-      }
-    },
-    {
-      "id": "cnt_1e17685e626238c2b858043522c7",
-      "platform": "instagram",
-      "creatorHandle": "njoudsh1",
-      "creatorName": "نجود بنت مشعل",
-      "creatorFollowers": 1534845,
-      "views": 15967220,
-      "likes": 3,
-      "comments": 21,
-      "publishedAt": "2026-09-11T17:57:52.000Z",
-      "url": "https://www.instagram.com/p/DdJ_rrhqznL/",
-      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/instagram/DdJ_rrhqznL/thumbnail.webp",
-      "caption": "Nothing makes me prouder than celebrating where I come from 🇸🇦💚\n\nSharing my favorite picks for Saudi National Day on Centrepoint Online ✨ Shop my edit and use code **CNJOUD11**.\n\n#SaudiNationalDay #CentrepointME #TheNjoudEdit",
-      "disclosed": false,
-      "matchedOn": [
-        "caption"
-      ],
-      "mention": {
-        "sourceId": "cnt_1e17685e626238c2b858043522c7",
-        "field": "caption",
-        "text": "Sharing my favorite picks for Saudi National Day on Centrepoint Online ✨ Shop my edit and use code **CNJOUD11**."
       }
     }
   ],
