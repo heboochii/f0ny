@@ -32,7 +32,12 @@
       "disclosed": false,
       "matchedOn": [
         "caption"
-      ]
+      ],
+      "mention": {
+        "sourceId": "cnt_0ec37944b0d2bb38627f52124af5",
+        "field": "caption",
+        "text": "خدو كلشي و عطوني arencia vitamin c booster shot 🥹🎀  #Arencia #vitaminCboostershot #amazonfinds #yesstyle  @arencia_mena"
+      }
     },
     {
       "id": "cnt_7a3fef6e1245c542b7c4d8f3a03a",
@@ -50,7 +55,12 @@
       "disclosed": false,
       "matchedOn": [
         "caption"
-      ]
+      ],
+      "mention": {
+        "sourceId": "cnt_7a3fef6e1245c542b7c4d8f3a03a",
+        "field": "caption",
+        "text": "استعملت كل المنتجات الكورية الاصلية من موقع @yesstyle @yesstyle_mena"
+      }
     },
     {
       "id": "cnt_9009172e95de1a935d7bac30c439",
@@ -68,7 +78,12 @@
       "disclosed": false,
       "matchedOn": [
         "caption"
-      ]
+      ],
+      "mention": {
+        "sourceId": "cnt_9009172e95de1a935d7bac30c439",
+        "field": "caption",
+        "text": "Healthy-looking skin starts with the right skincare routine ✨💙 I got all of these products from YesStyle, where you can find the trendiest and newest K-beauty products."
+      }
     },
     {
       "id": "cnt_490052c01be83365706aac368d9e",
@@ -86,7 +101,12 @@
       "disclosed": false,
       "matchedOn": [
         "caption"
-      ]
+      ],
+      "mention": {
+        "sourceId": "cnt_490052c01be83365706aac368d9e",
+        "field": "caption",
+        "text": "بنات اي منتجات بشرة حابين تشتروها ومو عارفين من وين \"yesstyle” كلشي عندهم اصلي وجبتلكم كود خصم 12% 😍😍 الكود : QAMARPDRN"
+      }
     },
     {
       "id": "cnt_2a377b32ed872eade6f581b29f17",
@@ -104,7 +124,12 @@
       "disclosed": false,
       "matchedOn": [
         "caption"
-      ]
+      ],
+      "mention": {
+        "sourceId": "cnt_2a377b32ed872eade6f581b29f17",
+        "field": "caption",
+        "text": "لا تحرقك هالشموس 🌞 @numbuzin MENA #numbuzin #sunscreen #spf #yesstyle #koreanskincare  إعلان 💕"
+      }
     },
     {
       "id": "cnt_25f7895d264bb1c84177ffb51e9e",
@@ -122,19 +147,24 @@
       "disclosed": false,
       "matchedOn": [
         "caption"
-      ]
+      ],
+      "mention": {
+        "sourceId": "cnt_25f7895d264bb1c84177ffb51e9e",
+        "field": "caption",
+        "text": "جاوبت اكثر اسئلة وصلتني عن هالمنتج؟ 💛 Can be found on Amazon and YesStyle @Arencia #arencia"
+      }
     }
   ],
   "codes": [
     {
       "code": "BESSAN",
       "discount": "12% OFF",
-      "terms": "Use my code BESSAN to get 12% OFF on all orders over US$39.",
+      "terms": "Use my code BESSAN to get 12% OFF on all orders over US$39. Valid for 1 month.",
       "excerpts": [
         {
           "sourceId": "cnt_9009172e95de1a935d7bac30c439",
           "field": "caption",
-          "text": "Healthy-looking skin starts with the right skincare routine ✨💙 I got all of these products from YesStyle, where you can find the trendiest and newest K-beauty products. Use my code BESSAN to get 12% OFF on all orders…"
+          "text": "Healthy-looking skin starts with the right skincare routine ✨💙 I got all of these products from YesStyle, where you can find the trendiest and newest K-beauty products. Use my code BESSAN to get 12% OFF on all orders over US$39. Valid for 1 month."
         }
       ]
     }
@@ -158,15 +188,116 @@
         {
           "sourceId": "cnt_9009172e95de1a935d7bac30c439",
           "field": "caption",
-          "text": "Healthy-looking skin starts with the right skincare routine ✨💙 I got all of these products from YesStyle, where you can find the trendiest and newest K-beauty products. Use my code BESSAN to get 12% OFF on all orders…"
+          "text": "Healthy-looking skin starts with the right skincare routine ✨💙 I got all of these products from YesStyle, where you can find the trendiest and newest K-beauty products. Use my code BESSAN to get 12% OFF on all orders over US$39. Valid for 1 month."
         }
       ]
     }
   ],
-  "missing": [
-    "No paid-partnership disclosure on 2 of 2 promotional posts",
-    "No first-hand experience found",
-    "No negative reaction detected in the 1 of 6 videos with sentiment data"
+  "missing": [],
+  "creditsSpent": 168,
+  "takeaways": [
+    {
+      "id": "bessan",
+      "tone": "deal",
+      "kicker": "Code as posted · 18 Jun 2026",
+      "headline": "BESSAN: 12% off orders over US$39",
+      "detail": "From @bessan_esmail on TikTok. Minimum spend US$39.",
+      "code": "BESSAN",
+      "highlight": [
+        "BESSAN",
+        "12% OFF",
+        "US$39",
+        "Valid for 1 month"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_9009172e95de1a935d7bac30c439",
+          "field": "caption",
+          "text": "Use my code BESSAN to get 12% OFF on all orders over US$39. Valid for 1 month."
+        }
+      ]
+    },
+    {
+      "id": "bessan-window",
+      "tone": "catch",
+      "kicker": "The catch",
+      "headline": "That code’s stated window has passed",
+      "detail": "The post is dated 18 Jun 2026 and says “Valid for 1 month”. Whether BESSAN still works is unknown, so treat it as expired until checkout says otherwise.",
+      "code": null,
+      "highlight": [
+        "Valid for 1 month"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_9009172e95de1a935d7bac30c439",
+          "field": "caption",
+          "text": "Use my code BESSAN to get 12% OFF on all orders over US$39. Valid for 1 month."
+        }
+      ]
+    },
+    {
+      "id": "qamar",
+      "tone": "deal",
+      "kicker": "Code as posted · 8 May 2026",
+      "headline": "QAMARPDRN: 12% off",
+      "detail": "From @qamaraltaiy on Instagram, written in Arabic. No minimum spend or end date stated.",
+      "code": "QAMARPDRN",
+      "highlight": [
+        "QAMARPDRN",
+        "12%"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_490052c01be83365706aac368d9e",
+          "field": "caption",
+          "text": "وجبتلكم كود خصم 12% 😍😍 الكود : QAMARPDRN"
+        }
+      ]
+    },
+    {
+      "id": "renna",
+      "tone": "catch",
+      "kicker": "Code as posted · 18 May 2026",
+      "headline": "RENNAEID was 15% off for an Eid sale, 19–24 May",
+      "detail": "From @re._.nna on Instagram. The sale dates are in the caption and have passed.",
+      "code": "RENNAEID",
+      "highlight": [
+        "RENNAEID",
+        "15% off",
+        "May 19-24"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_7a3fef6e1245c542b7c4d8f3a03a",
+          "field": "caption",
+          "text": "من May 19-24"
+        },
+        {
+          "sourceId": "cnt_7a3fef6e1245c542b7c4d8f3a03a",
+          "field": "caption",
+          "text": "Use RENNAEID get 15% off"
+        }
+      ]
+    },
+    {
+      "id": "skindew-ad",
+      "tone": "note",
+      "kicker": "Disclosure",
+      "headline": "One creator labelled her post as an ad",
+      "detail": "@skindew0 wrote “إعلان”, Arabic for “advertisement”.",
+      "code": null,
+      "highlight": [
+        "إعلان"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_2a377b32ed872eade6f581b29f17",
+          "field": "caption",
+          "text": "إعلان 💕"
+        }
+      ]
+    }
   ],
-  "creditsSpent": 168
+  "teaser": "Four codes from UAE creators. The best one came with a one-month clock.",
+  "curated": true
 }

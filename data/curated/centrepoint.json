@@ -1,0 +1,78 @@
+{
+  "teaser": "Two creators, two codes. Only one says what it saves you.",
+  "takeaways": [
+    {
+      "id": "crenee",
+      "tone": "deal",
+      "kicker": "Code as posted · 1 Jul 2026",
+      "headline": "CRENEE11: an extra 11% off",
+      "detail": "From @reneeff on TikTok. The only Centrepoint code here with a stated saving. No end date or minimum spend stated.",
+      "code": "CRENEE11",
+      "highlight": [
+        "CRENEE11",
+        "11% OFF"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_828fcf3b51c9f85fa162997088b6",
+          "field": "caption",
+          "text": "Shop @Centrepoint Stores ME and use my code CRENEE11 for an extra 11% OFF."
+        }
+      ]
+    },
+    {
+      "id": "cnjoud",
+      "tone": "deal",
+      "kicker": "Code as posted · 10–11 Sep 2026",
+      "headline": "CNjoud11: saving not stated",
+      "detail": "From @njoudsh1, posted on TikTok and again on Instagram with Saudi National Day picks. Neither post says how much it takes off.",
+      "code": "CNjoud11",
+      "highlight": [
+        "CNjoud11",
+        "CNJOUD11"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_0e8a5ef9ebd3fe8c351d7250f49f",
+          "field": "caption",
+          "text": "@Centrepoint Stores ME ✨ Discount Code: CNjoud11"
+        },
+        {
+          "sourceId": "cnt_1e17685e626238c2b858043522c7",
+          "field": "caption",
+          "text": "Shop my edit and use code **CNJOUD11**."
+        }
+      ]
+    },
+    {
+      "id": "cp-terms",
+      "tone": "catch",
+      "kicker": "The catch",
+      "headline": "Neither code says who can use it or until when",
+      "detail": "No eligibility, end date or minimum spend appears in any of the three posts.",
+      "code": null,
+      "highlight": [
+        "CRENEE11",
+        "CNjoud11",
+        "CNJOUD11"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_828fcf3b51c9f85fa162997088b6",
+          "field": "caption",
+          "text": "Shop @Centrepoint Stores ME and use my code CRENEE11 for an extra 11% OFF."
+        },
+        {
+          "sourceId": "cnt_0e8a5ef9ebd3fe8c351d7250f49f",
+          "field": "caption",
+          "text": "@Centrepoint Stores ME ✨ Discount Code: CNjoud11"
+        },
+        {
+          "sourceId": "cnt_1e17685e626238c2b858043522c7",
+          "field": "caption",
+          "text": "Shop my edit and use code **CNJOUD11**."
+        }
+      ]
+    }
+  ]
+}

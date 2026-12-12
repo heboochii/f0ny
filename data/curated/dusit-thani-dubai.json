@@ -1,0 +1,96 @@
+{
+  "teaser": "Two meals, two prices, one 24th-floor restaurant. Only one offer has no end date.",
+  "takeaways": [
+    {
+      "id": "brunch",
+      "tone": "deal",
+      "kicker": "Offer as posted · 16 Nov 2026 · 24th Street",
+      "headline": "Saturday night brunch: AED 169 or AED 149",
+      "detail": "Every Saturday, 7:00–10:30 PM. AED 169 per person with all mocktails, AED 149 with regular juices. From @abd.moussalli on Instagram. No end date stated.",
+      "code": null,
+      "highlight": [
+        "AED 169",
+        "AED 149",
+        "Every Saturday",
+        "7:00–10:30 PM",
+        "24th Street"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_3fcdce6be8fb7cb619b4b66f92c1",
+          "field": "caption",
+          "text": "Come hungry to 24th Street at Dusit Thani Dubai."
+        },
+        {
+          "sourceId": "cnt_3fcdce6be8fb7cb619b4b66f92c1",
+          "field": "caption",
+          "text": "🗓️ Every Saturday | 7:00–10:30 PM"
+        },
+        {
+          "sourceId": "cnt_3fcdce6be8fb7cb619b4b66f92c1",
+          "field": "caption",
+          "text": "🍹 AED 169 per person with all mocktails"
+        },
+        {
+          "sourceId": "cnt_3fcdce6be8fb7cb619b4b66f92c1",
+          "field": "caption",
+          "text": "🧃 AED 149 per person with regular juices"
+        }
+      ]
+    },
+    {
+      "id": "breakfast",
+      "tone": "catch",
+      "kicker": "Offer as posted · 24 Sep 2026 · 24th Street",
+      "headline": "AED 79 unlimited breakfast, stated to end in October",
+      "detail": "Daily including weekends, coffee and tea included, “until the end of October”. From @gulfbuzz on Instagram. Past its stated end date. A different meal from the brunch.",
+      "code": null,
+      "highlight": [
+        "AED 79",
+        "until the end of October",
+        "24th Street"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_a978e74facaeb2a6377533822ef4",
+          "field": "caption",
+          "text": "This 5-star hotel is serving up an unlimited breakfast for just AED 79 🍳"
+        },
+        {
+          "sourceId": "cnt_a978e74facaeb2a6377533822ef4",
+          "field": "caption",
+          "text": "Available daily, including weekends, until the end of October."
+        },
+        {
+          "sourceId": "cnt_a978e74facaeb2a6377533822ef4",
+          "field": "caption",
+          "text": "📍24th Street, Dusit Thani Dubai"
+        }
+      ]
+    },
+    {
+      "id": "not-dining",
+      "tone": "note",
+      "kicker": "Also mentioned",
+      "headline": "The other videos aren’t dining offers",
+      "detail": "One promotes Thai rice at Benjarong, also at the hotel, with no price. Gulf News posted the same education fair twice, on Instagram and TikTok.",
+      "code": null,
+      "highlight": [
+        "Benjarong",
+        "Dusit Thani, Dubai"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_5224ca057f1ad5d19325ccc8c717",
+          "field": "caption",
+          "text": "Benjarong Thai Restaurant\nDusit Thani Dubai, 24th Floor"
+        },
+        {
+          "sourceId": "cnt_bba055dfb24dc6c19f9534f7b88a",
+          "field": "caption",
+          "text": "📅 26–27 September 2026\n📍 Dusit Thani, Dubai"
+        }
+      ]
+    }
+  ]
+}

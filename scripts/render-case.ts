@@ -1,6 +1,7 @@
 // Re-renders a saved case from its stored raw Oriane response. Makes no API calls.
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import type { Takeaway } from '../shared/types';
 import { buildReceipt } from '../worker/engine';
 
 const slug = process.argv[2];
@@ -17,5 +18,24 @@ const receipt = buildReceipt({
   creditsSpent: prev.creditsSpent,
   createdAt: prev.createdAt,
 });
+let curated: { teaser?: string | null; takeaways?: Takeaway[] } | null = null;
+try {
+  curated = JSON.parse(await readFile(resolve('data/curated', `${slug}.json`), 'utf8'));
+} catch (error) {
+  if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+}
+if (curated) {
+  for (const takeaway of curated.takeaways ?? []) {
+    for (const excerpt of takeaway.excerpts) {
+      const source = receipt.sources.find(({ id }) => id === excerpt.sourceId);
+      if (!source || !source.caption?.includes(excerpt.text)) {
+        throw new Error(`Curated excerpt does not match source caption: ${excerpt.sourceId}`);
+      }
+    }
+  }
+  receipt.teaser = curated.teaser ?? null;
+  receipt.takeaways = curated.takeaways ?? [];
+  receipt.curated = true;
+}
 await writeFile(resolve('data/cases', `${slug}.json`), `${JSON.stringify(receipt, null, 2)}\n`);
-console.log(`${slug}: ${receipt.counts.sources} sources, ${receipt.codes.length} codes, 0 credits`);
+console.log(`${slug}: ${receipt.counts.sources} sources, ${receipt.codes.length} codes, ${receipt.takeaways.length} takeaways, 0 credits`);

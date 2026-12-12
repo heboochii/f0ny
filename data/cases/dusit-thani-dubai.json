@@ -5,13 +5,12 @@
   "mode": "saved",
   "createdAt": "2026-12-12T10:11:14.385Z",
   "counts": {
-    "sources": 5,
-    "creators": 5,
+    "sources": 4,
+    "creators": 4,
     "platforms": [
-      "instagram",
-      "tiktok"
+      "instagram"
     ],
-    "reuploadsRemoved": 0,
+    "reuploadsRemoved": 1,
     "incompleteExcluded": 0,
     "totalMatches": 259
   },
@@ -32,7 +31,12 @@
       "disclosed": false,
       "matchedOn": [
         "caption"
-      ]
+      ],
+      "mention": {
+        "sourceId": "cnt_3fcdce6be8fb7cb619b4b66f92c1",
+        "field": "caption",
+        "text": "Come hungry to 24th Street at Dusit Thani Dubai."
+      }
     },
     {
       "id": "cnt_5224ca057f1ad5d19325ccc8c717",
@@ -50,7 +54,12 @@
       "disclosed": false,
       "matchedOn": [
         "caption"
-      ]
+      ],
+      "mention": {
+        "sourceId": "cnt_5224ca057f1ad5d19325ccc8c717",
+        "field": "caption",
+        "text": "Dusit Thani Dubai, 24th Floor"
+      }
     },
     {
       "id": "cnt_a978e74facaeb2a6377533822ef4",
@@ -68,7 +77,12 @@
       "disclosed": false,
       "matchedOn": [
         "caption"
-      ]
+      ],
+      "mention": {
+        "sourceId": "cnt_a978e74facaeb2a6377533822ef4",
+        "field": "caption",
+        "text": "📍24th Street, Dusit Thani Dubai"
+      }
     },
     {
       "id": "cnt_bba055dfb24dc6c19f9534f7b88a",
@@ -86,25 +100,12 @@
       "disclosed": false,
       "matchedOn": [
         "caption"
-      ]
-    },
-    {
-      "id": "cnt_f97510e7720ac8210d130536b5a0",
-      "platform": "tiktok",
-      "creatorHandle": "gulfnews",
-      "creatorName": "gulfnews",
-      "creatorFollowers": 61694,
-      "views": 86300,
-      "likes": 125,
-      "comments": 3,
-      "publishedAt": "2026-09-04T10:49:52.000Z",
-      "url": "https://www.tiktok.com/@gulfnews/video/7681630554302827797",
-      "thumbnailUrl": "https://social-catalog-static.oriane.xyz/oriane-contents/tiktok/7681630554302827797/thumbnail.webp",
-      "caption": "Whether you’re a student planning what comes after graduation or a professional ready to grow, switch direction or build new skills, Gulf News Level Up can help you explore what’s next. Meet leading universities, business schools and professional learning providers, hear from industry experts, discover new career pathways and get inspired to take your next step. 📅 26–27 September 2026 📍 Dusit Thani, Dubai 🎟️ FREE ENTRY Come explore. Come learn. Come get inspired. Come ready to Level Up. 👉🏼 Register now at events.gulfnews.com/GulfNewsLevelUP #uae #education #dubai #gulfnewslevelup #career",
-      "disclosed": false,
-      "matchedOn": [
-        "caption"
-      ]
+      ],
+      "mention": {
+        "sourceId": "cnt_bba055dfb24dc6c19f9534f7b88a",
+        "field": "caption",
+        "text": "📍 Dusit Thani, Dubai"
+      }
     }
   ],
   "codes": [],
@@ -143,10 +144,102 @@
     }
   ],
   "missing": [
-    "1 indexed video left off: \"Dusit Thani Dubai\" is not in the caption, speech or on-screen text we can quote",
-    "No paid-partnership disclosure on 3 of 3 promotional posts",
-    "No first-hand experience found",
-    "No negative reaction detected in the 5 of 5 videos with sentiment data"
+    "1 indexed video left off: \"Dusit Thani Dubai\" is not in the caption, speech or on-screen text we can quote"
   ],
-  "creditsSpent": 168
+  "creditsSpent": 168,
+  "takeaways": [
+    {
+      "id": "brunch",
+      "tone": "deal",
+      "kicker": "Offer as posted · 16 Nov 2026 · 24th Street",
+      "headline": "Saturday night brunch: AED 169 or AED 149",
+      "detail": "Every Saturday, 7:00–10:30 PM. AED 169 per person with all mocktails, AED 149 with regular juices. From @abd.moussalli on Instagram. No end date stated.",
+      "code": null,
+      "highlight": [
+        "AED 169",
+        "AED 149",
+        "Every Saturday",
+        "7:00–10:30 PM",
+        "24th Street"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_3fcdce6be8fb7cb619b4b66f92c1",
+          "field": "caption",
+          "text": "Come hungry to 24th Street at Dusit Thani Dubai."
+        },
+        {
+          "sourceId": "cnt_3fcdce6be8fb7cb619b4b66f92c1",
+          "field": "caption",
+          "text": "🗓️ Every Saturday | 7:00–10:30 PM"
+        },
+        {
+          "sourceId": "cnt_3fcdce6be8fb7cb619b4b66f92c1",
+          "field": "caption",
+          "text": "🍹 AED 169 per person with all mocktails"
+        },
+        {
+          "sourceId": "cnt_3fcdce6be8fb7cb619b4b66f92c1",
+          "field": "caption",
+          "text": "🧃 AED 149 per person with regular juices"
+        }
+      ]
+    },
+    {
+      "id": "breakfast",
+      "tone": "catch",
+      "kicker": "Offer as posted · 24 Sep 2026 · 24th Street",
+      "headline": "AED 79 unlimited breakfast, stated to end in October",
+      "detail": "Daily including weekends, coffee and tea included, “until the end of October”. From @gulfbuzz on Instagram. Past its stated end date. A different meal from the brunch.",
+      "code": null,
+      "highlight": [
+        "AED 79",
+        "until the end of October",
+        "24th Street"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_a978e74facaeb2a6377533822ef4",
+          "field": "caption",
+          "text": "This 5-star hotel is serving up an unlimited breakfast for just AED 79 🍳"
+        },
+        {
+          "sourceId": "cnt_a978e74facaeb2a6377533822ef4",
+          "field": "caption",
+          "text": "Available daily, including weekends, until the end of October."
+        },
+        {
+          "sourceId": "cnt_a978e74facaeb2a6377533822ef4",
+          "field": "caption",
+          "text": "📍24th Street, Dusit Thani Dubai"
+        }
+      ]
+    },
+    {
+      "id": "not-dining",
+      "tone": "note",
+      "kicker": "Also mentioned",
+      "headline": "The other videos aren’t dining offers",
+      "detail": "One promotes Thai rice at Benjarong, also at the hotel, with no price. Gulf News posted the same education fair twice, on Instagram and TikTok.",
+      "code": null,
+      "highlight": [
+        "Benjarong",
+        "Dusit Thani, Dubai"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_5224ca057f1ad5d19325ccc8c717",
+          "field": "caption",
+          "text": "Benjarong Thai Restaurant\nDusit Thani Dubai, 24th Floor"
+        },
+        {
+          "sourceId": "cnt_bba055dfb24dc6c19f9534f7b88a",
+          "field": "caption",
+          "text": "📅 26–27 September 2026\n📍 Dusit Thani, Dubai"
+        }
+      ]
+    }
+  ],
+  "teaser": "Two meals, two prices, one 24th-floor restaurant. Only one offer has no end date.",
+  "curated": true
 }
