@@ -45,3 +45,17 @@ Public checks are limited to four per minute and all checks to 30 per day. A con
 - Incomplete records are excluded and reuploads are deduplicated before a receipt is produced.
 - The ledger stores receipt JSON, spend/reservation counters, cache keys, and opaque random identifiers; it does not store IP addresses or unlock keys.
 - No secrets, owner inputs, or raw search data should be committed unless explicitly reviewed for a saved case.
+
+## Hackathon spend (Oriane credits)
+
+- Budget: 2,000 credits from a 27,998 baseline. Wallet after the build: 26,736, so 1,262 used.
+- Public live checks, counted by the app's ledger: 218 of 500 used, 282 left.
+- Mobbin: standard searches only, 0 AI credits.
+
+## Known limitations
+
+- Only videos Oriane has indexed can be checked. Reel links it hasn't indexed are refused, not analysed.
+- Codes and prices are quoted as posted and are not verified at checkout.
+- Ad labels are read per post. A label is not taken as proof that the searched brand paid.
+- Saved-case takeaways are written by hand from the quoted captions. Fresh checks use rule-based extraction only, with no LLM.
+- Receipts stored before the takeaway update fall back to takeaways computed in the browser.
