@@ -219,9 +219,12 @@ async function handleCheck(request: Request, env: Env, ledger: DurableObjectStub
     }
     const matches = basic.data?.results ?? [];
     const totalMatches = basic.metadata?.pagination?.totalCount ?? matches.length;
+    const noMatch = platformRef
+      ? "We haven't indexed that video, so we haven't analysed it. Tell us the product or place instead."
+      : `No indexed videos mention "${subject}". Try the brand or venue name exactly as it is written.`;
     if (!matches.length) {
       await ledger.settle(reservation.id, actual);
-      return receiptsResponse('no_match', "We haven't indexed that video. Tell us the product or place instead.", actual);
+      return receiptsResponse('no_match', noMatch, actual);
     }
 
     const creators = new Set<string>();
@@ -242,7 +245,7 @@ async function handleCheck(request: Request, env: Env, ledger: DurableObjectStub
     }
     if (!refs.length) {
       await ledger.settle(reservation.id, actual);
-      return receiptsResponse('no_match', "We haven't indexed that video. Tell us the product or place instead.", actual);
+      return receiptsResponse('no_match', noMatch, actual);
     }
 
     const detailResult = await orianeSearch(env, {
@@ -253,15 +256,20 @@ async function handleCheck(request: Request, env: Env, ledger: DurableObjectStub
     });
     actual += detailResult.cost;
     const receiptId = randomId();
+    // A pasted video has no product name to match on; the receipt covers that one video.
     const receipt = buildReceipt({
       id: receiptId,
       query,
-      subject,
+      subject: platformRef ? '' : subject,
       mode: 'live',
       results: detailResult.response.data?.results ?? [],
       totalMatches,
       creditsSpent: actual,
     });
+    if (platformRef) {
+      const only = receipt.sources[0];
+      receipt.subject = only ? `@${only.creatorHandle}’s video` : 'That video';
+    }
     await ledger.settle(reservation.id, actual);
     await ledger.putReceipt(receipt.id, JSON.stringify(receipt));
     await ledger.cachePut(cacheKey, receipt.id);
