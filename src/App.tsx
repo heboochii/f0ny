@@ -528,7 +528,7 @@ function ReceiptView({ r, onDrill, onNew, onHome }: { r: R; onDrill: (d: Drill) 
         </section>
       )}
 
-      {r.mode === 'live' && (r.sources.length < 3 || Boolean(r.limited)) && (
+      {r.mode === 'live' && r.sources.length < 3 && (
         <p className="thin mono">
           Only {plural(r.sources.length, 'video')} matched.
           {r.limited
