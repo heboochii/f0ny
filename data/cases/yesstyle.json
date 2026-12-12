@@ -201,7 +201,7 @@
       "tone": "deal",
       "kicker": "Code as posted · 18 Jun 2026",
       "headline": "BESSAN: 12% off orders over US$39",
-      "detail": "From @bessan_esmail on TikTok. Minimum spend US$39.",
+      "detail": "Orders over US$39. The stated one-month window has passed. From @bessan_esmail on TikTok.",
       "code": "BESSAN",
       "highlight": [
         "BESSAN",
@@ -221,7 +221,7 @@
       "id": "bessan-window",
       "tone": "catch",
       "kicker": "The catch",
-      "headline": "That code’s stated window has passed",
+      "headline": "BESSAN’s stated window has passed",
       "detail": "The post is dated 18 Jun 2026 and says “Valid for 1 month”. Whether BESSAN still works is unknown, so treat it as expired until checkout says otherwise.",
       "code": null,
       "highlight": [
@@ -298,6 +298,6 @@
       ]
     }
   ],
-  "teaser": "Four codes from UAE creators. The best one came with a one-month clock.",
+  "teaser": "12% off. A US$39 threshold. A one-month window.",
   "curated": true
 }

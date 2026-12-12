@@ -193,7 +193,7 @@ export default function App() {
       <header className="mast">
         <div className="mast-top mono">
           <span>Independent consumer detective</span>
-          <span>Dubai · Issue 0</span>
+          <span className="mast-issue">Dubai · Issue 0</span>
         </div>
         <Wordmark />
         <p className="tagline">You’ve been influenced enough.</p>
@@ -201,7 +201,7 @@ export default function App() {
 
       <main className={`grid ${receipt || slip ? 'has-result' : 'idle'}`}>
         <form className="ask" onSubmit={submit} aria-busy={busy}>
-          <label htmlFor="q" className="ask-label">What’s the internet selling you?</label>
+          <label htmlFor="q" className="ask-label"><span className="ask-l1">What’s the internet</span> <span className="ask-l2">selling you?</span></label>
           <div className="ask-row">
             <input
               id="q"

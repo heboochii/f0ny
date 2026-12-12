@@ -31,7 +31,10 @@ img { display: block; max-width: 100%; }
 .wordmark .zero::after { content: ''; position: absolute; left: 50%; top: 52%; width: .5em; height: .085em; background: currentColor; transform: translate(-50%, -50%) rotate(-62deg); border-radius: .02em; }
 .wordmark .dot { display: inline-block; width: .19em; height: .19em; background: var(--lime); border: .028em solid var(--ink); border-radius: 50%; margin-left: .01em; }
 .wm-small { font-size: 48px; margin: 0; padding: 0; }
-.tagline { font-weight: 600; font-size: clamp(26px, 6.4vw, 46px); letter-spacing: -.035em; line-height: 1.02; margin: 4px 0 0; }
+.mast-issue { white-space: nowrap; }
+@media (max-width: 400px) { .mast-top { font-size: 10px; letter-spacing: .04em; gap: 8px; } }
+@media (min-width: 960px) and (max-width: 1180px) { .ask-row { flex-direction: column !important; } }
+.tagline { text-wrap: balance; font-weight: 600; font-size: clamp(26px, 6.4vw, 46px); letter-spacing: -.035em; line-height: 1.02; margin: 4px 0 0; }
 
 /* layout */
 .grid { display: grid; gap: 28px; margin-top: 22px; }
@@ -45,23 +48,27 @@ img { display: block; max-width: 100%; }
   .mast-top { grid-column: 1 / -1; }
   .tagline { max-width: 7.5em; text-align: right; margin-bottom: 14px; font-size: 38px; }
   .mast .wordmark { font-size: 176px; }
+  .ask-l1 { display: block; }
+  .ask-label { font-size: 60px; }
   .grid { margin-top: 18px; }
 }
 
 /* ask */
-.ask-label { display: block; font-weight: 800; font-size: clamp(30px, 7.6vw, 52px); letter-spacing: -.045em; line-height: .95; margin-bottom: 14px; }
+.ask-l2 { white-space: nowrap; }
+.ask-label { text-wrap: balance; display: block; font-weight: 800; font-size: clamp(30px, 7.6vw, 52px); letter-spacing: -.045em; line-height: .95; margin-bottom: 14px; }
 .ask-row { display: flex; flex-direction: column; gap: 10px; }
 .ask input { width: 100%; background: var(--thermal); border: 2px solid var(--ink); border-radius: 0; padding: 16px 14px; font-size: 18px; min-height: 58px; }
 .ask input::placeholder { color: var(--mute); }
 .cta { background: var(--lime); color: var(--ink); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); border-radius: 0; padding: 16px 22px; font-weight: 800; font-size: 20px; letter-spacing: -.02em; min-height: 58px; }
 .cta:hover:not(:disabled) { background: var(--ink); color: var(--lime); }
 .cta:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
-.cta:disabled { background: var(--thermal); color: var(--mute); border-color: var(--mute); box-shadow: none; cursor: not-allowed; }
+.cta:disabled { background: var(--thermal); color: var(--ink); border: 2px dashed var(--ink); box-shadow: none; cursor: default; }
+.ask:not([aria-busy="true"]) .cta:disabled { opacity: .62; }
 .ask-help { font-size: 13px; color: var(--ink); margin: 10px 0 0; max-width: 60ch; }
 @media (min-width: 600px) { .ask-row { flex-direction: row; } .cta { white-space: nowrap; } }
 
 /* case files */
-.files { margin-top: 34px; }
+.files { margin-top: 0; }
 .kicker { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; font-weight: 500; border-top: 3px solid var(--ink); padding-top: 8px; margin: 0 0 4px; }
 .file-list { list-style: none; margin: 0; padding: 0; }
 .file { width: 100%; display: grid; grid-template-columns: 104px 1fr; gap: 14px; align-items: start; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--ink); padding: 14px 0; }
@@ -109,7 +116,7 @@ img { display: block; max-width: 100%; }
   * { scroll-behavior: auto !important; }
 }
 .paper-idle { color: var(--mute); }
-@media (max-width: 959px) { .paper-idle, .col-right:has(.paper-idle) .slot { display: none; } }
+@media (max-width: 959px) { .paper-idle, .col-right:has(.paper-idle) .slot { display: none; } .col-right:has(.paper-idle):not(:has(.note)) { display: none; } }
 .idle-big { font-weight: 600; font-size: 24px; letter-spacing: -.03em; line-height: 1.1; color: var(--ink); margin: 6px 0 14px; }
 .idle-list { list-style: none; padding: 0; margin: 0; font-size: 13px; }
 .idle-list li { border-top: 1px dashed var(--line); padding: 8px 0; }
