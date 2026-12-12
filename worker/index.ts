@@ -1,0 +1,311 @@
+import savedCaseIndex from '../data/cases/index.json';
+import type { Platform, Receipt } from '../shared/types';
+import { buildReceipt, extractSubject } from './engine';
+import { Ledger } from './ledger';
+
+export { Ledger };
+
+type SavedCase = Receipt & { aliases?: string[] };
+interface Env {
+  ASSETS: Fetcher;
+  LEDGER: DurableObjectNamespace<Ledger>;
+  ORIANE_API_KEY?: string;
+  OWNER_UNLOCK?: string;
+  APP_CREDIT_CAP: string;
+}
+type OrianeResult = { data?: { results?: unknown[] }; metadata?: { creditsConsumed?: number; pagination?: { totalCount?: number } } };
+type PlatformRef = { platform: Platform; platformId: string };
+
+class OrianeRequestError extends Error {
+  constructor(message: string, readonly cost: number | null) {
+    super(message);
+  }
+}
+
+const savedCases = savedCaseIndex as SavedCase[];
+const json = (value: unknown, status = 200, headers: HeadersInit = {}) =>
+  new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
+const cacheHeaders = { 'cache-control': 'public, max-age=60' };
+
+function constantTimeEqual(a: string, b: string): boolean {
+  const encoder = new TextEncoder();
+  const left = encoder.encode(a);
+  const right = encoder.encode(b);
+  let diff = left.length ^ right.length;
+  for (let i = 0; i < Math.max(left.length, right.length); i++) diff |= (left[i] ?? 0) ^ (right[i] ?? 0);
+  return diff === 0;
+}
+
+function looksLikeUrl(input: string): boolean {
+  return /^(?:https?:\/\/|www\.)/i.test(input) || /^[\w-]+\.(?:com|net|org|io|tv)(?:\/|$)/i.test(input);
+}
+
+function toPlatformRef(input: string): PlatformRef | null {
+  let url: URL;
+  try {
+    url = new URL(/^https?:\/\//i.test(input) ? input : `https://${input}`);
+  } catch {
+    return null;
+  }
+  const host = url.hostname.toLowerCase().replace(/^www\./, '');
+  if (host === 'tiktok.com') {
+    const match = url.pathname.match(/^\/@[\w.]+\/video\/(\d+)\/?$/);
+    return match ? { platform: 'tiktok', platformId: match[1] } : null;
+  }
+  if (host === 'youtube.com') {
+    const shorts = url.pathname.match(/^\/shorts\/([\w-]+)\/?$/);
+    if (shorts) return { platform: 'youtube', platformId: shorts[1] };
+    if (url.pathname === '/watch') {
+      const id = url.searchParams.get('v');
+      if (id && /^[\w-]+$/.test(id)) return { platform: 'youtube', platformId: id };
+    }
+    return null;
+  }
+  if (host === 'youtu.be') {
+    const id = url.pathname.match(/^\/([\w-]+)\/?$/)?.[1];
+    return id ? { platform: 'youtube', platformId: id } : null;
+  }
+  if (host === 'instagram.com') {
+    const match = url.pathname.match(/^\/(?:reel|reels|p)\/([\w-]+)\/?$/);
+    return match ? { platform: 'instagram', platformId: match[1] } : null;
+  }
+  return null;
+}
+
+function savedSuggestions(query: string): Array<{ id: string; subject: string }> {
+  const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return savedCases
+    .filter((item) => {
+      const searchable = [item.subject, item.query, ...(item.aliases ?? [])].join(' ').toLowerCase();
+      return tokens.every((token) => searchable.includes(token));
+    })
+    .map(({ id, subject }) => ({ id, subject }));
+}
+
+function normalizedInput(input: string, platformRef: PlatformRef | null): string {
+  if (!platformRef) return input.trim().toLowerCase().replace(/\s+/g, ' ');
+  try {
+    const url = new URL(/^https?:\/\//i.test(input) ? input : `https://${input}`);
+    return url.toString();
+  } catch {
+    return input.trim().toLowerCase();
+  }
+}
+
+async function digest(value: string): Promise<string> {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function randomId(): string {
+  const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+  const bytes = new Uint8Array(10);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join('');
+}
+
+function textSearchBody(subject: string) {
+  return {
+    projection: 'basic',
+    limit: 12,
+    sort: [{ by: 'viewsCount', direction: 'desc' }],
+    operator: 'or',
+    queries: [
+      { name: 'spoken', operator: 'and', filters: { transcript: { includesExactly: { values: [subject] } } } },
+      { name: 'caption', operator: 'and', filters: { caption: { includesExactly: { values: [subject] } } } },
+      { name: 'onscreen', operator: 'and', filters: { onScreenText: { includesExactly: { values: [subject] } } } },
+      { name: 'hashtag', operator: 'and', filters: { hashtags: { includesExactly: { values: [`#${subject.replace(/\s+/g, '').toLowerCase()}`] } } } },
+    ],
+  };
+}
+
+async function orianeSearch(env: Env, body: Record<string, unknown>): Promise<{ response: OrianeResult; cost: number }> {
+  if (!env.ORIANE_API_KEY) throw new Error('Search unavailable');
+  const { projection, limit, offset, sort, ...payload } = body;
+  const params = new URLSearchParams();
+  if (typeof projection === 'string') params.set('projection', projection);
+  if (typeof limit === 'number') params.set('limit', String(limit));
+  if (typeof offset === 'number') params.set('offset', String(offset));
+  if (Array.isArray(sort)) {
+    for (const item of sort) {
+      if (!item || typeof item !== 'object') continue;
+      const order = item as { by?: unknown; direction?: unknown };
+      if (typeof order.by === 'string' && typeof order.direction === 'string') {
+        params.append('sort', `${order.by}:${order.direction}`);
+      }
+    }
+  }
+  const response = await fetch(`https://connect.oriane.xyz/rest/contents/search?${params.toString()}`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${env.ORIANE_API_KEY}`, 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(25_000),
+  });
+  if (!response.ok) throw new OrianeRequestError('Search unavailable', response.status >= 400 && response.status < 500 ? 0 : null);
+  const result = await response.json() as OrianeResult;
+  const cost = result.metadata?.creditsConsumed;
+  if (typeof cost !== 'number' || !Number.isFinite(cost) || cost < 0) throw new Error('Search cost unavailable');
+  return { response: result, cost };
+}
+
+function receiptsResponse(status: string, message: string, creditsSpent: number, suggestions: Array<{ id: string; subject: string }> = []) {
+  const value: Record<string, unknown> = { status, message, creditsSpent };
+  if (suggestions.length) value.saved = suggestions;
+  return json(value);
+}
+
+async function handleCheck(request: Request, env: Env, ledger: DurableObjectStub<Ledger>): Promise<Response> {
+  let body: { q?: unknown };
+  try {
+    body = await request.json() as { q?: unknown };
+  } catch {
+    return receiptsResponse('error', 'Invalid JSON body.', 0);
+  }
+  if (typeof body.q !== 'string' || !body.q.trim() || body.q.length > 300) {
+    return receiptsResponse('error', 'Enter a query of up to 300 characters.', 0);
+  }
+  const query = body.q.trim();
+  const configuredUnlock = env.OWNER_UNLOCK;
+  const suppliedUnlock = request.headers.get('x-f0ny-unlock') ?? '';
+  const unlocked = Boolean(configuredUnlock && constantTimeEqual(suppliedUnlock, configuredUnlock));
+  if (configuredUnlock && !unlocked) {
+    return json({ status: 'locked', saved: savedSuggestions(query), creditsSpent: 0 });
+  }
+
+  const platformRef = looksLikeUrl(query) ? toPlatformRef(query) : null;
+  if (looksLikeUrl(query) && !platformRef) return receiptsResponse('unsupported_url', 'Paste a TikTok, YouTube, or Instagram video URL.', 0);
+  const subject = platformRef ? query : extractSubject(query);
+  if (!subject) return receiptsResponse('need_subject', 'Tell us the product or place to check.', 0);
+
+  const cacheKey = await digest(normalizedInput(query, platformRef));
+  try {
+    const cachedId = await ledger.cacheGet(cacheKey);
+    if (cachedId) {
+      const cached = await ledger.getReceipt(cachedId);
+      if (cached) return json({ status: 'ok', receipt: JSON.parse(cached), creditsSpent: 0 });
+    }
+  } catch {
+    return receiptsResponse('error', 'The shared ledger is unavailable; no search was made.', 0);
+  }
+
+  const worst = platformRef ? 26 : 96;
+  let reservation: Awaited<ReturnType<typeof ledger.reserve>>;
+  try {
+    reservation = await ledger.reserve(worst, unlocked);
+  } catch {
+    return receiptsResponse('budget_exhausted', 'The shared ledger is unavailable; no search was made.', 0, savedCases.map(({ id, subject: savedSubject }) => ({ id, subject: savedSubject })));
+  }
+  if (!reservation.id) {
+    if (reservation.reason === 'rate') return receiptsResponse('rate_limited', 'The live check limit has been reached. Try again later.', 0);
+    return receiptsResponse('budget_exhausted', 'The live-check budget is exhausted.', 0, savedCases.map(({ id, subject: savedSubject }) => ({ id, subject: savedSubject })));
+  }
+
+  let actual = 0;
+  try {
+    let basic: OrianeResult;
+    if (platformRef) {
+      const firstResult = await orianeSearch(env, {
+        projection: 'basic',
+        limit: 1,
+        operator: 'and',
+        filters: { platformId: { includes: [{ platform: platformRef.platform, platformId: platformRef.platformId }] } },
+      });
+      actual += firstResult.cost;
+      basic = firstResult.response;
+    } else {
+      const firstResult = await orianeSearch(env, textSearchBody(subject));
+      actual += firstResult.cost;
+      basic = firstResult.response;
+    }
+    const matches = basic.data?.results ?? [];
+    const totalMatches = basic.metadata?.pagination?.totalCount ?? matches.length;
+    if (!matches.length) {
+      await ledger.settle(reservation.id, actual);
+      return receiptsResponse('no_match', "We haven't indexed that video. Tell us the product or place instead.", actual);
+    }
+
+    const creators = new Set<string>();
+    const refs: PlatformRef[] = [];
+    for (const item of matches) {
+      if (!item || typeof item !== 'object') continue;
+      const record = item as Record<string, unknown>;
+      const creator = String(record.profileId ?? record.profileHandle ?? '');
+      if (creator && creators.has(creator)) continue;
+      if (creator) creators.add(creator);
+      const resultPlatform = typeof record.platform === 'string' ? record.platform.toLowerCase() : '';
+      const platform = resultPlatform.includes('tiktok') ? 'tiktok' : resultPlatform.includes('youtube') ? 'youtube' : resultPlatform.includes('instagram') ? 'instagram' : null;
+      const platformId = typeof record.platformId === 'string' ? record.platformId : null;
+      if (platform && platformId && !refs.some((ref) => ref.platform === platform && ref.platformId === platformId)) {
+        refs.push({ platform, platformId });
+      }
+      if (refs.length === (platformRef ? 1 : 3)) break;
+    }
+    if (!refs.length) {
+      await ledger.settle(reservation.id, actual);
+      return receiptsResponse('no_match', "We haven't indexed that video. Tell us the product or place instead.", actual);
+    }
+
+    const detailResult = await orianeSearch(env, {
+      projection: 'default',
+      limit: refs.length,
+      operator: 'and',
+      filters: { platformId: { includes: refs } },
+    });
+    actual += detailResult.cost;
+    const receiptId = randomId();
+    const receipt = buildReceipt({
+      id: receiptId,
+      query,
+      subject,
+      mode: 'live',
+      results: detailResult.response.data?.results ?? [],
+      totalMatches,
+      creditsSpent: actual,
+    });
+    await ledger.settle(reservation.id, actual);
+    await ledger.putReceipt(receipt.id, JSON.stringify(receipt));
+    await ledger.cachePut(cacheKey, receipt.id);
+    return json({ status: 'ok', receipt, creditsSpent: actual });
+  } catch (error) {
+    const knownCost = error instanceof OrianeRequestError ? error.cost : null;
+    const settled = knownCost === null ? worst : actual + knownCost;
+    await ledger.settle(reservation.id, settled);
+    return receiptsResponse('error', knownCost === null
+      ? 'The search failed; its full reserved cost has been counted. No retry was made.'
+      : `The rejected request cost 0 credits; ${actual} credits from completed searches were charged. No retry was made.`, settled);
+  }
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/')) {
+      const ledger = env.LEDGER.get(env.LEDGER.idFromName('global'));
+      if (request.method === 'GET' && url.pathname === '/api/health') return json({ ok: true, creditsSpent: 0 });
+      if (request.method === 'GET' && url.pathname === '/api/cases') return json({ cases: savedCases, creditsSpent: 0 }, 200, cacheHeaders);
+      if (request.method === 'GET' && url.pathname.startsWith('/api/receipt/')) {
+        const id = decodeURIComponent(url.pathname.slice('/api/receipt/'.length));
+        const saved = savedCases.find((item) => item.id === id);
+        if (saved) return json({ receipt: saved, creditsSpent: 0 }, 200, cacheHeaders);
+        try {
+          const receipt = await ledger.getReceipt(id);
+          return receipt ? json({ receipt: JSON.parse(receipt), creditsSpent: 0 }, 200, cacheHeaders) : json({ status: 'not_found', message: 'Receipt not found.', creditsSpent: 0 }, 404);
+        } catch {
+          return json({ status: 'not_found', message: 'Receipt not found.', creditsSpent: 0 }, 404);
+        }
+      }
+      if (request.method === 'GET' && url.pathname === '/api/budget') {
+        const unlock = request.headers.get('x-f0ny-unlock') ?? '';
+        if (!env.OWNER_UNLOCK || !constantTimeEqual(unlock, env.OWNER_UNLOCK)) return json({ error: 'Locked', creditsSpent: 0 }, 403);
+        try {
+          return json({ ...(await ledger.state()), creditsSpent: 0 }, 200, { 'cache-control': 'no-store' });
+        } catch {
+          return json({ error: 'Budget unavailable', creditsSpent: 0 }, 503);
+        }
+      }
+      if (request.method === 'POST' && url.pathname === '/api/check') return handleCheck(request, env, ledger);
+      return json({ error: 'Not found', creditsSpent: 0 }, 404);
+    }
+    return env.ASSETS.fetch(request);
+  },
+};
