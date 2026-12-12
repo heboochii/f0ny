@@ -25,7 +25,7 @@ class OrianeRequestError extends Error {
 const savedCases = savedCaseIndex as SavedCase[];
 const json = (value: unknown, status = 200, headers: HeadersInit = {}) =>
   new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
-const cacheHeaders = { 'cache-control': 'public, max-age=60' };
+const cacheHeaders = { 'cache-control': 'no-store' };
 
 function constantTimeEqual(a: string, b: string): boolean {
   const encoder = new TextEncoder();

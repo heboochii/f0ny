@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Excerpt, Receipt, Source, Takeaway } from '../shared/types';
 import { fetchCases, fetchReceipt, postCheck } from './api';
 import { FIELD, PLATFORM, fmtDate, fmtStamp, fmtViews } from './format';
@@ -35,6 +35,13 @@ function mentionOf(s: Source, subject = ''): Excerpt | null {
 }
 const uniqSources = (ex: Excerpt[]) => Array.from(new Set(ex.map((e) => e.sourceId)));
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const creatorCount = (r: Receipt) => new Set(r.sources.map((s) => s.creatorHandle.toLowerCase())).size;
+function leadSource(c: Receipt): Source | null {
+  const t = takeawaysOf(c);
+  const lead = t.find((x) => x.tone === 'deal') ?? t[0];
+  const ids = lead ? uniqSources(lead.excerpts) : [];
+  return c.sources.find((x) => ids.includes(x.id) && x.thumbnailUrl) ?? c.sources.find((x) => x.thumbnailUrl) ?? c.sources[0] ?? null;
+}
 
 // Older live receipts were stored before takeaways existed; derive the same kind of lines from their codes and disclosures.
 function takeawaysOf(r: Receipt): Takeaway[] {
@@ -181,17 +188,6 @@ export default function App() {
     inputRef.current?.focus();
   }
 
-  const exhibits = useMemo(() => {
-    const out: { s: Source; c: Receipt }[] = [];
-    for (const c of cases) {
-      const lead = takeawaysOf(c).find((t) => t.tone === 'deal') ?? takeawaysOf(c)[0];
-      const ids = lead ? uniqSources(lead.excerpts) : [];
-      const s = c.sources.find((x) => ids.includes(x.id) && x.thumbnailUrl) ?? c.sources.find((x) => x.thumbnailUrl);
-      if (s) out.push({ s, c });
-    }
-    return out.slice(0, 3);
-  }, [cases]);
-
   return (
     <div className="page">
       <header className="mast">
@@ -203,69 +199,56 @@ export default function App() {
         <p className="tagline">You’ve been influenced enough.</p>
       </header>
 
-      <main className="grid">
-        <section className="col-left">
-          <form className="ask" onSubmit={submit} aria-busy={busy}>
-            <label htmlFor="q" className="ask-label">What’s the internet selling you?</label>
-            <div className="ask-row">
-              <input
-                id="q"
-                ref={inputRef}
-                value={q}
-                maxLength={300}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="A brand, a restaurant, or a reel link"
-                autoComplete="off"
-                enterKeyHint="search"
-              />
-              <button type="submit" className="cta" disabled={busy || !q.trim()}>
-                {busy ? 'Checking…' : 'Check the hype'}
-              </button>
-            </div>
-            <p className="ask-help mono">We read what creators said in public videos, then show you their exact words.</p>
-          </form>
-
-          <section className="files" aria-labelledby="files-h">
-            <h2 id="files-h" className="kicker">Case files</h2>
-            {casesErr && <p className="mono small">{casesErr}</p>}
-            <ol className="file-list">
-              {cases.map((c, i) => (
-                <li key={c.id}>
-                  <button className={`file ${receipt?.id === c.id ? 'is-open' : ''}`} onClick={() => openCase(c)}>
-                    <span className="file-no mono">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="file-body">
-                      <span className="file-title">{c.subject}</span>
-                      {c.teaser && <span className="file-teaser">{c.teaser}</span>}
-                      <span className="file-meta mono">{plural(c.counts.sources, 'video')} · {plural(c.counts.creators, 'creator')} · Open the file →</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          {exhibits.length > 0 && (
-            <section className="exhibits" aria-label="Exhibits from the case files">
-              {exhibits.map(({ s, c }, i) => (
-                <button key={s.id} className="exhibit" onClick={() => openCase(c)}>
-                  <Thumb s={s} className="exhibit-img" />
-                  <span className="exhibit-cap mono">
-                    <strong>Exhibit {'ABC'[i]} · {c.subject}</strong>
-                    <span>@{s.creatorHandle}</span>
-                    <span>{PLATFORM[s.platform]} · {fmtViews(s.views)} views</span>
-                    <span>{fmtDate(s.publishedAt)}</span>
-                  </span>
-                </button>
-              ))}
-            </section>
-          )}
-        </section>
+      <main className={`grid ${receipt || slip ? 'has-result' : 'idle'}`}>
+        <form className="ask" onSubmit={submit} aria-busy={busy}>
+          <label htmlFor="q" className="ask-label">What’s the internet selling you?</label>
+          <div className="ask-row">
+            <input
+              id="q"
+              ref={inputRef}
+              value={q}
+              maxLength={300}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="A brand, a restaurant, or a reel link"
+              autoComplete="off"
+              enterKeyHint="search"
+            />
+            <button type="submit" className="cta" disabled={busy || !q.trim()}>
+              {busy ? 'Checking…' : 'Check the hype'}
+            </button>
+          </div>
+          <p className="ask-help mono">We read what creators said in public videos, then show you their exact words.</p>
+        </form>
 
         <section className="col-right" ref={resultRef} aria-live="polite">
           {note && <p className="note mono">{note}</p>}
           <div className="slot" aria-hidden="true"><span /></div>
           {slip && <SlipView slip={slip} onOpen={(id) => { const c = cases.find((x) => x.id === id); if (c) openCase(c); }} />}
           {receipt ? <ReceiptView key={printKey} r={receipt} onDrill={setDrill} onNew={newCheck} /> : !slip && <EmptyPaper />}
+        </section>
+
+        <section className="files" aria-labelledby="files-h">
+          <h2 id="files-h" className="kicker">Case files</h2>
+          {casesErr && <p className="mono small">{casesErr}</p>}
+          <ol className="file-list">
+            {cases.map((c, i) => {
+              const s = leadSource(c);
+              return (
+                <li key={c.id}>
+                  <button className={`file ${receipt?.id === c.id ? 'is-open' : ''}`} onClick={() => openCase(c)}>
+                    {s && <Thumb s={s} className="file-img" />}
+                    <span className="file-body">
+                      <span className="file-no mono">Case {String(i + 1).padStart(2, '0')}</span>
+                      <span className="file-title">{c.subject}</span>
+                      {c.teaser && <span className="file-teaser">{c.teaser}</span>}
+                      {s && <span className="file-src mono">Frame: @{s.creatorHandle} · {PLATFORM[s.platform]} · {fmtViews(s.views)} views · {fmtDate(s.publishedAt)}</span>}
+                      <span className="file-meta mono">{plural(c.counts.sources, 'video')} · {plural(creatorCount(c), 'creator')} · Open the file →</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
         </section>
       </main>
 
@@ -442,7 +425,7 @@ function ReceiptView({ r, onDrill, onNew }: { r: Receipt; onDrill: (d: Drill) =>
       </ol>
 
       <details className="coverage mono">
-        <summary>Coverage · {plural(r.counts.sources, 'video')} · {plural(r.counts.creators, 'creator')} · {r.counts.platforms.map((p) => PLATFORM[p]).join(', ')}</summary>
+        <summary>Coverage · {plural(r.counts.sources, 'video')} · {plural(creatorCount(r), 'creator')} · {r.counts.platforms.map((p) => PLATFORM[p]).join(', ')}</summary>
         <dl className="r-counts">
           <div><dt>Videos indexed with this name</dt><dd>{r.counts.totalMatches.toLocaleString('en')}</dd></div>
           <div><dt>Read closely for this receipt</dt><dd>{r.counts.sources}</dd></div>

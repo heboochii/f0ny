@@ -5,14 +5,14 @@ export const getUnlock = () => sessionStorage.getItem(KEY) ?? '';
 export const setUnlock = (v: string) => (v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY));
 
 export async function fetchCases(): Promise<Receipt[]> {
-  const r = await fetch('/api/cases');
+  const r = await fetch('/api/cases', { cache: 'no-store' });
   if (!r.ok) throw new Error('Saved cases are unavailable.');
   const j: any = await r.json();
   return Array.isArray(j) ? j : j.cases ?? [];
 }
 
 export async function fetchReceipt(id: string): Promise<Receipt | null> {
-  const r = await fetch(`/api/receipt/${encodeURIComponent(id)}`);
+  const r = await fetch(`/api/receipt/${encodeURIComponent(id)}`, { cache: 'no-store' });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error('Receipt unavailable.');
   const j: any = await r.json();

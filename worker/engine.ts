@@ -611,7 +611,8 @@ export function buildReceipt(input: {
   if (unnamed) missing.push(`${unnamed} indexed video${unnamed > 1 ? 's' : ''} left off: "${input.subject}" is not in the caption, speech or on-screen text we can quote`);
   for (const code of codes) if (!code.terms) missing.push(`No terms stated for code ${code.code}`);
 
-  const creators = new Set(chosen.map(({ profileKey }) => profileKey));
+  // One person posting on two platforms is one creator.
+  const creators = new Set(chosen.map(({ source }) => source.creatorHandle.toLowerCase()));
   const platforms = [...new Set(sources.map(({ platform }) => platform))];
   const takeaways = buildTakeaways({
     codes,
