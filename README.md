@@ -1,6 +1,6 @@
 # f0ny
 
-f0ny is a small evidence-first service for checking creator posts about products and places. It returns saved receipts without a paid search, and performs live checks only through its server-side API.
+f0ny is an independent consumer detective for the Gather the Feeds Dubai hackathon: an evidence-first service for checking creator posts about products and places. It returns saved receipts without a paid search, and performs live checks only through its server-side API.
 
 ## Stack
 
