@@ -1,0 +1,144 @@
+{
+  "teaser": "Two creator videos from Al Warqa 1. A November post mentions a free croissant.",
+  "includeBasic": true,
+  "includeIds": [
+    "cnt_66df1622767a0007faeb046483e2",
+    "cnt_7004bf7f299daa1246068a60db56"
+  ],
+  "aliases": [
+    "knightly",
+    "knightly cafe",
+    "knightly café",
+    "knightly coffee",
+    "knightly cafe dubai",
+    "knightly coffee dubai",
+    "knightly specialty coffee",
+    "knightly speciality coffee",
+    "knightly specialty coffee dubai",
+    "nightly cafe",
+    "nightly café",
+    "nightly coffee",
+    "nightly cafe dubai",
+    "knightlycoffee",
+    "#knightlycoffee",
+    "@knightlycoffee",
+    "knightly al warqa",
+    "knightly cafe al warqa",
+    "knightly coffee al warqa",
+    "knightly coffee in al warqa",
+    "knightly specialty coffee al warqa",
+    "knightly al warqaa"
+  ],
+  "officialLink": {
+    "label": "Check the menu on Deliveroo",
+    "url": "https://deliveroo.ae/en/menu/dubai/al-warqaa/knightly-specialty-coffee",
+    "kicker": "Delivery menu · not from videos",
+    "note": "This is Deliveroo’s delivery menu for Knightly Specialty Coffee, Al Warqaa. Delivery prices may differ from prices in the café."
+  },
+  "coverageNotes": [
+    "Searched captions for “knightly coffee”, “knightly specialty” and “knightly cafe”, #knightlycoffee, #knightlyspecialtycoffee, #knightlycafe, the @knightlycoffee account, and speech. Videos only.",
+    "Oriane has 2 indexed creator videos about this café, posted 8 Nov and 4 Dec 2026. Accounts under 5,000 followers aren’t indexed, so smaller creators’ posts may be missing.",
+    "No spoken words were available for these videos, so every quote is from a caption."
+  ],
+  "takeaways": [
+    {
+      "id": "offer",
+      "tone": "deal",
+      "kicker": "Offer · November 2026 post",
+      "headline": "Free plain croissant with any coffee, in a November post",
+      "detail": "@balushi.sisterz posted this on 8 Nov 2026 with no end date or conditions. It isn’t confirmed to still be on offer, so ask in the café first.",
+      "code": null,
+      "highlight": [
+        "FREE plain croissant with any coffee purchase"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_66df1622767a0007faeb046483e2",
+          "field": "caption",
+          "text": "Offer Alert: Get a FREE plain croissant with any coffee purchase!"
+        }
+      ]
+    },
+    {
+      "id": "tried",
+      "tone": "note",
+      "kicker": "What creators ordered",
+      "headline": "Infused-coffee drinks, pastries and coffee bags",
+      "detail": "@balushi.sisterz liked the V60 Vanilla Tobacco, Salted Matcha Martini and Pistachio Croissant, among others. You can smell the infused beans through vintage atomizers and buy coffee bags.",
+      "code": null,
+      "highlight": [
+        "V60 Vanilla Tobacco",
+        "Salted Matcha Martini",
+        "Pistachio Croissant",
+        "vintage atomizers",
+        "coffee bags"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_66df1622767a0007faeb046483e2",
+          "field": "caption",
+          "text": "Drinks: V60 Vanilla Tobacco, Salted Matcha Martini, Espresso Martini, Dark Chocolate Mocha & Godolphin with Espresso"
+        },
+        {
+          "sourceId": "cnt_66df1622767a0007faeb046483e2",
+          "field": "caption",
+          "text": "Sweets: Pistachio Croissant, White Salted Caramel Marzipan & San Sebastian Cheesecake"
+        },
+        {
+          "sourceId": "cnt_66df1622767a0007faeb046483e2",
+          "field": "caption",
+          "text": "you can sample the scents of all their infused coffee beans through vintage atomizers and purchase your favorite coffee bags directly"
+        }
+      ]
+    },
+    {
+      "id": "vibe",
+      "tone": "note",
+      "kicker": "The feel",
+      "headline": "“Good coffee and relaxing café vibes”",
+      "detail": "@themilesandmeals calls it a lovely place for good coffee, posted 4 Dec 2026.",
+      "code": null,
+      "highlight": [
+        "good coffee and relaxing café vibes"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_7004bf7f299daa1246068a60db56",
+          "field": "caption",
+          "text": "Found @knightlycoffee a lovely place for good coffee and relaxing café vibes."
+        }
+      ]
+    },
+    {
+      "id": "place",
+      "tone": "catch",
+      "kicker": "Location",
+      "headline": "Al Warqa 1, Dubai, though one post files it under Sharjah",
+      "detail": "@balushi.sisterz pins it to AlWarqa 1, Dubai. @themilesandmeals tags it under both Sharjah cafes and Al Warqa. Check the map before you go.",
+      "code": null,
+      "highlight": [
+        "AlWarqa 1, Dubai",
+        "Sharjah cafes",
+        "Al warqa dubai restaurant"
+      ],
+      "excerpts": [
+        {
+          "sourceId": "cnt_66df1622767a0007faeb046483e2",
+          "field": "caption",
+          "text": "📍AlWarqa 1, Dubai"
+        },
+        {
+          "sourceId": "cnt_7004bf7f299daa1246068a60db56",
+          "field": "caption",
+          "text": "Sharjah cafes"
+        },
+        {
+          "sourceId": "cnt_7004bf7f299daa1246068a60db56",
+          "field": "caption",
+          "text": "Al warqa dubai restaurant"
+        }
+      ]
+    }
+  ],
+  "totalMatches": 2
+}

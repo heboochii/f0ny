@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import dusitCase from '../data/cases/dusit-thani-dubai.json';
 import realSample from '../fixtures/test/real-sample.json';
 import yesstyleCase from '../data/cases/yesstyle.json';
-import { buildReceipt, extractCodeMentions, extractSubject, queryVariants } from './engine';
+import { buildReceipt, extractCodeMentions, extractSubject, isRelevantBasicResult, queryVariants } from './engine';
 import { findSavedCase, findUpdatedSavedCase } from './saved-cases';
 import { textSearchBody } from './search';
 
@@ -58,6 +58,7 @@ describe('queryVariants', () => {
     expect(hashtagQuery.core).toBe('beachcanteen');
     expect(hashtagQuery.hashtags.slice(0, 2)).toEqual(['#beachcanteen', '#beachcanteendubai']);
     expect(hashtagQuery.hashtags[2]).toMatch(/^#beachcanteen\d{4}$/);
+    expect(queryVariants('Knightly Café').key).toBe(queryVariants('knightly cafe').key);
   });
 });
 
@@ -87,18 +88,44 @@ describe('saved-case matching', () => {
 });
 
 describe('textSearchBody', () => {
-  it('uses the bounded search budget and includes video format in each group', () => {
+  it('uses the bounded recent search and includes video format in each group', () => {
     const body = textSearchBody(queryVariants('Beach Canteen Dubai'));
-    const [caption, spoken, onscreen, hashtag] = body.queries;
+    const [caption, hashtag, handle, spoken, onscreen] = body.queries;
     expect(body.limit).toBe(24);
     expect(body.sort).toEqual([{ by: 'publishedAt', direction: 'desc' }]);
-    expect(body.queries.map(({ name }) => name)).toEqual(['caption', 'spoken', 'onscreen', 'hashtag']);
+    expect(body.queries.map(({ name }) => name)).toEqual(['caption', 'hashtag', 'handle', 'spoken', 'onscreen']);
     expect(body.queries.map(({ filters }) => filters.format)).toEqual(body.queries.map(() => ({ includes: ['video'] })));
     expect(caption?.filters.caption?.includesFuzzy?.values).toEqual(['beach canteen']);
     expect(spoken?.filters.transcript?.includesExactly?.values).toEqual(['beach canteen']);
     expect(onscreen?.filters.onScreenText?.includesExactly?.values).toEqual(['beach canteen']);
     expect(hashtag?.filters.hashtags?.includesExactly?.values).toEqual(queryVariants('Beach Canteen').hashtags);
+    expect(handle?.filters.profileHandle?.includesExactly?.values).toEqual(queryVariants('Beach Canteen').stems);
+    expect(body.limit).toBeLessThanOrEqual(24);
     expect(body.limit * 2 + 2 * 24).toBeLessThanOrEqual(96);
+  });
+
+  it('adds brand caption and exact handle variants for Knightly Café', () => {
+    const body = textSearchBody(queryVariants('knightly cafe dubai'));
+    expect(body.queries.map(({ name }) => name)).toEqual([
+      'caption', 'caption_coffee', 'caption_cafe', 'hashtag', 'handle', 'spoken', 'onscreen',
+    ]);
+    expect(body.queries.find(({ name }) => name === 'hashtag')?.filters.hashtags?.includesExactly?.values)
+      .toEqual(expect.arrayContaining(['#knightlycoffee', '#knightlycafe']));
+    expect(body.queries.find(({ name }) => name === 'handle')?.filters.profileHandle?.includesExactly?.values)
+      .toContain('knightlycoffee');
+    expect(body.limit).toBe(24);
+    expect(body.projection).toBe('basic');
+  });
+});
+
+describe('basic-result relevance', () => {
+  const beach = queryVariants('Beach Canteen');
+
+  it('keeps phrase permutations and rejects punctuation-separated matches', () => {
+    expect(isRelevantBasicResult({ caption: 'Reopening of Beach Canteen' }, beach)).toBe(true);
+    expect(isRelevantBasicResult({ caption: 'canteen beach vibes' }, beach)).toBe(true);
+    expect(isRelevantBasicResult({ caption: 'December days at Canteen Trigg … the beach just steps away' }, beach)).toBe(false);
+    expect(isRelevantBasicResult({ caption: 'Mesaieed Beach! ✨ Canteen serves' }, beach)).toBe(false);
   });
 });
 
@@ -236,9 +263,42 @@ describe('buildReceipt', () => {
     ]);
     expect(receipt.sources.find(({ id }) => id === 'basic-reopening')?.matchedOn).toContain('caption');
     expect(receipt.sources.find(({ id }) => id === 'detail-beach')?.caption).toBe('Beach Canteen is back for summer.');
-    expect(receipt.counts.quoted).toBe(1);
+    expect(receipt.counts.quoted).toBe(0);
     expect(receipt.counts.relevanceExcluded).toBe(3);
     expect(receipt.counts.incompleteExcluded).toBe(1);
+  });
+
+  it('counts only detail rows with transcript or on-screen text as quoted', () => {
+    const receipt = buildReceipt({
+      id: 'quoted-fields',
+      query: 'Beach Canteen',
+      subject: 'Beach Canteen',
+      mode: 'live',
+      results: [
+        {
+          id: 'quoted-one',
+          platform: 'instagram',
+          platformId: 'BeachQuote01',
+          profileHandle: 'beachquotes',
+          viewsCount: 30,
+          publishedAt: '2026-06-22T12:00:00.000Z',
+          caption: 'Beach Canteen is open.',
+          transcript: 'We visited Beach Canteen.',
+        },
+        {
+          id: 'quoted-two',
+          platform: 'tiktok',
+          platformId: '1000000000000000004',
+          profileHandle: 'beachquotes2',
+          viewsCount: 20,
+          publishedAt: '2026-06-21T12:00:00.000Z',
+          caption: 'Beach Canteen is open.',
+        },
+      ],
+      totalMatches: 2,
+      creditsSpent: 0,
+    });
+    expect(receipt.counts.quoted).toBe(1);
   });
 
   it('keeps curated basic rows explicitly selected by includeIds', () => {

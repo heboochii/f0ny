@@ -14,5 +14,5 @@
     "bindings": [{ "name": "LEDGER", "class_name": "Ledger" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Ledger"] }],
-  "vars": { "APP_CREDIT_CAP": "500" }
+  "observability": { "enabled": true }
 }

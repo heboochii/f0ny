@@ -20,14 +20,10 @@ export async function fetchReceipt(id: string): Promise<Receipt | null> {
   return receipt && j.updated ? { ...receipt, updated: j.updated } : receipt;
 }
 
-export async function postCheck(q: string): Promise<CheckResponse> {
+export async function postCheck(q: string, signal: AbortSignal): Promise<CheckResponse> {
   const headers: Record<string, string> = { 'content-type': 'application/json' };
   const k = getUnlock();
   if (k) headers['x-f0ny-unlock'] = k;
-  try {
-    const r = await fetch('/api/check', { method: 'POST', headers, body: JSON.stringify({ q }) });
-    return (await r.json()) as CheckResponse;
-  } catch {
-    return { status: 'error', message: 'The check did not reach our server. Try again in a moment.' };
-  }
+  const r = await fetch('/api/check', { method: 'POST', headers, body: JSON.stringify({ q }), signal });
+  return (await r.json()) as CheckResponse;
 }

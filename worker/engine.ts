@@ -40,36 +40,66 @@ export function extractSubject(query: string): string {
     .trim();
 }
 
-export type QueryVariants = { core: string; words: string[]; key: string; hashtags: string[] };
+export type QueryVariants = {
+  core: string;
+  words: string[];
+  key: string;
+  hashtags: string[];
+  brand: string[];
+  generic: string[];
+  stems: string[];
+};
+
+const GENERIC_WORDS = new Set([
+  'cafe', 'coffee', 'specialty', 'speciality', 'roasters', 'roastery', 'restaurant', 'bistro',
+  'bakery', 'kitchen', 'shop', 'lounge', 'bar', 'grill', 'eatery', 'brunch',
+]);
+const LOCATION_WORDS = new Set(['dubai', 'uae', 'abu', 'dhabi', 'sharjah']);
+const foldText = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 export function queryVariants(subject: string): QueryVariants {
-  const normalized = subject.toLowerCase()
+  const normalized = foldText(subject)
     .trim()
     .replace(/^[#@]+/, '')
     .replace(/[^\p{L}\p{N}\s]/gu, '')
     .replace(/\s+/g, ' ')
     .trim();
   const originalWords = normalized ? normalized.split(' ') : [];
-  const locationWords = new Set(['dubai', 'uae', 'abu', 'dhabi', 'sharjah']);
-  const withoutLocation = originalWords.filter((word) => !locationWords.has(word));
+  const withoutLocation = originalWords.filter((word) => !LOCATION_WORDS.has(word));
   const words = withoutLocation.length >= 2 ? withoutLocation : originalWords;
   const core = words.join(' ');
-  const joined = words.join('');
+  const generic = words.filter((word) => GENERIC_WORDS.has(word));
+  const filteredBrand = words.filter((word) => !GENERIC_WORDS.has(word) && !LOCATION_WORDS.has(word));
+  const brand = filteredBrand.length ? filteredBrand : words;
+  const coreJoined = words.join('');
+  const brandJoined = brand.join('');
+  const hasCafeOrCoffee = words.some((word) => word === 'cafe' || word === 'coffee');
+  const stems = [...new Set([
+    coreJoined,
+    brandJoined,
+    ...(hasCafeOrCoffee ? [`${brandJoined}coffee`, `${brandJoined}cafe`] : []),
+  ].filter(Boolean))];
   const year = new Date().getUTCFullYear();
   return {
     core,
     words,
     key: [...words].sort().join(' '),
-    hashtags: joined ? [...new Set([`#${joined}`, `#${joined}dubai`, `#${joined}${year}`])] : [],
+    brand,
+    generic,
+    stems,
+    hashtags: [...new Set([
+      ...stems.map((stem) => `#${stem}`),
+      ...(coreJoined ? [`#${coreJoined}dubai`, `#${coreJoined}${year}`] : []),
+    ])],
   };
 }
 
 function normalizedSearchText(value: string): string {
-  return value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
+  return foldText(value).replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
 }
 
 function phraseSegments(value: string): string[] {
-  return value.toLowerCase()
+  return foldText(value)
     .split(/[^\p{L}\p{N}\s]+/gu)
     .map(normalizedSearchText)
     .filter(Boolean);
@@ -105,10 +135,10 @@ function hashtagValues(record: RecordData): string[] {
   const value = record.hashtags;
   const values = Array.isArray(value) ? value : typeof value === 'string' ? [value] : [];
   return values.flatMap((item) => {
-    if (typeof item === 'string') return [item.toLowerCase().trim()];
+    if (typeof item === 'string') return [foldText(item).trim()];
     if (item && typeof item === 'object') {
       const hashtag = (item as RecordData).name ?? (item as RecordData).hashtag;
-      return typeof hashtag === 'string' ? [hashtag.toLowerCase().trim()] : [];
+      return typeof hashtag === 'string' ? [foldText(hashtag).trim()] : [];
     }
     return [];
   });
@@ -118,12 +148,59 @@ function basicMatchFields(record: RecordData, variants: QueryVariants): string[]
   const caption = valueText(record, 'caption', 'description') ?? '';
   const title = valueText(record, 'title') ?? '';
   const hashtags = hashtagValues(record);
-  const corpus = [caption, title, hashtags.join(' ')].filter(Boolean).join(' ');
+  const mentionValues = Array.isArray(record.mentions) ? record.mentions : [];
+  const mentions = mentionValues.flatMap((value) => {
+    if (typeof value === 'string') return [value];
+    if (value && typeof value === 'object') {
+      const handle = (value as RecordData).profileHandle;
+      return typeof handle === 'string' ? [handle] : [];
+    }
+    return [];
+  });
+  const handle = valueText(record, 'profileHandle') ?? '';
+  const fields = [
+    { name: 'caption', value: caption },
+    { name: 'title', value: title },
+    { name: 'hashtag', value: hashtags.join(' ') },
+    { name: 'mention', value: mentions.join(' ') },
+    { name: 'handle', value: handle },
+  ];
+  const corpus = fields.map(({ value }) => value).filter(Boolean).join(' ');
+  const normalizedCorpus = normalizedSearchText(corpus);
+  const corpusWords = normalizedCorpus ? normalizedCorpus.split(' ') : [];
+  const corpusSegments = fields.flatMap(({ value }) => phraseSegments(value));
+  const hasGenericInCorpus = corpusWords.some((word) => GENERIC_WORDS.has(word));
+  const brandWholeWord = variants.brand.length > 1
+    ? corpusSegments.some((segment) => {
+      const segmentWords = segment.split(' ');
+      return variants.brand.every((word) => segmentWords.includes(word));
+    })
+    : variants.brand.length === 1 && corpusWords.includes(variants.brand[0]);
+  const prefixTokens = [...hashtags, ...mentions, handle]
+    .flatMap((value) => normalizedSearchText(value).split(' '))
+    .filter(Boolean);
+  const prefixMatch = variants.brand.length === 1 && prefixTokens.some((token) =>
+    token.length > variants.brand[0].length && token.startsWith(variants.brand[0]),
+  );
+  const brandMatch = brandWholeWord || prefixMatch;
+  const allowedBrandMatch = brandMatch &&
+    (!variants.generic.length || hasGenericInCorpus || prefixMatch);
   const matches: string[] = [];
   if (containsQueryPhrase(corpus, variants)) {
-    if (containsQueryPhrase(caption, variants)) matches.push('caption');
-    if (containsQueryPhrase(title, variants)) matches.push('title');
-    if (containsQueryPhrase(hashtags.join(' '), variants)) matches.push('hashtag');
+    for (const field of fields) if (containsQueryPhrase(field.value, variants)) matches.push(field.name);
+    if (!matches.length) matches.push('caption');
+  }
+  if (allowedBrandMatch) {
+    for (const field of fields) {
+      const fieldWords = normalizedSearchText(field.value).split(' ').filter(Boolean);
+      const fieldHasBrand = variants.brand.length > 1
+        ? variants.brand.some((word) => fieldWords.includes(word))
+        : variants.brand.length === 1 && fieldWords.includes(variants.brand[0]);
+      const fieldHasPrefix = field.name === 'hashtag' || field.name === 'mention' || field.name === 'handle'
+        ? normalizedSearchText(field.value).split(' ').some((token) => token.length > (variants.brand[0]?.length ?? 0) && token.startsWith(variants.brand[0] ?? ''))
+        : false;
+      if (fieldHasBrand || fieldHasPrefix) matches.push(field.name);
+    }
     if (!matches.length) matches.push('caption');
   }
   if (hashtags.some((hashtag) => variants.hashtags.includes(hashtag))) matches.push('hashtag');
@@ -132,8 +209,8 @@ function basicMatchFields(record: RecordData, variants: QueryVariants): string[]
     : typeof record.matchedQueries === 'string'
       ? [record.matchedQueries.toLowerCase()]
       : [];
-  if (matchedQueries.includes('spoken')) matches.push('transcript');
-  if (matchedQueries.includes('onscreen')) matches.push('onScreenText');
+  if (variants.words.length >= 2 && matchedQueries.includes('spoken')) matches.push('transcript');
+  if (variants.words.length >= 2 && matchedQueries.includes('onscreen')) matches.push('onScreenText');
   return [...new Set(matches)];
 }
 
@@ -212,7 +289,7 @@ const experiencePattern = /\b(?:I|we)\s+(?:tried|tested|used|ordered|went|visite
 const negativePattern = /\b(?:but|however|disappointed|overpriced|not worth|waste|bad|worst|scam)\b/i;
 const codePattern = /(?:\b(?:code|coupon|promo(?:\s*code)?)\s*(?:is\s*)?(?:\d{1,2}\s?%\s*)?[:\-–]?\s*["“'‘]?([A-Za-z0-9]{4,20})\b|\buse\s+(?:my\s+)?["“'‘]([A-Za-z0-9]{4,20})\b)/gi;
 const excludedCodes = new Set(['CODE', 'LINK', 'BIO', 'BELOW', 'HERE', 'THE', 'FOR', 'AND']);
-const normalizeMatch = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+const normalizeMatch = (value: string) => foldText(value).replace(/[^\p{L}\p{N}]/gu, '');
 const termsPattern = /\b(?:valid|until|expire|expires|expired|minimum|min\.?|orders? over|ends?)\b/i;
 const pricePattern = /\b(?:AED|Dhs?)\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s?(?:AED|dirhams?)\b|\b\d{1,2}\s?%\s?off\b/gi;
 const monthEndPattern = /\buntil the end of (January|February|March|April|May|June|July|August|September|October|November|December)\b/i;
@@ -785,7 +862,9 @@ export function buildReceipt(input: {
       reuploadsRemoved: removed,
       incompleteExcluded,
       totalMatches: input.totalMatches,
-      quoted: chosen.filter(({ isDetail }) => isDetail).length,
+      quoted: chosen.filter(({ isDetail, record }) =>
+        isDetail && ['transcript', 'transcriptText', 'onScreenText', 'on_screen_text'].some((field) => valueText(record, field)),
+      ).length,
       relevanceExcluded,
     },
     sources,

@@ -15,7 +15,8 @@ type Curated = {
   includeBasic?: boolean;
   aliases?: string[];
   sourceLabels?: Record<string, string>;
-  officialLink?: { label: string; url: string } | null;
+  officialLink?: { label: string; url: string; kicker?: string; note?: string } | null;
+  totalMatches?: number;
   includeIds?: string[];
   coverageNotes?: string[];
 };
@@ -88,7 +89,7 @@ const receipt = buildReceipt({
   results: selectedDetailRows,
   ...(basicResults ? { basicResults } : {}),
   ...(includeSourceIds ? { includeSourceIds } : {}),
-  totalMatches: raw.basic?.metadata?.pagination?.totalCount ?? 0,
+  totalMatches: curated?.totalMatches ?? raw.basic?.metadata?.pagination?.totalCount ?? 0,
   creditsSpent: prev.creditsSpent,
   createdAt: prev.createdAt,
 });

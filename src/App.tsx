@@ -5,7 +5,7 @@ import { FIELD, PLATFORM, fmtDate, fmtStamp, fmtViews } from './format';
 
 type Drill = { kicker: string; title: string; detail?: string | null; code?: string | null; excerpts: Excerpt[]; sourceIds: string[]; highlight: string[] };
 type Slip = { title: string; body: string; examples?: boolean; links?: { id: string; subject: string }[] };
-type R = Receipt & { updated?: { id: string; subject: string; question?: string } | null; aliases?: string[]; searched?: { terms: string[]; hashtags: string[] } | null; officialLink?: { label: string; url: string } | null; counts: Receipt['counts'] & { quoted?: number } };
+type R = Receipt & { updated?: { id: string; subject: string; question?: string } | null };
 type S = Source & { label?: string | null };
 
 // Plain consumer questions for saved examples whose stored query is just a name.
@@ -23,8 +23,6 @@ const SLIP: Record<string, { title: string; body?: string }> = {
   no_match: { title: 'No videos matched.' },
   unsupported_url: { title: 'We can’t read that link.' },
   need_subject: { title: 'Add a name.' },
-  budget_exhausted: { title: 'Live search is paused.', body: 'Live search has used its full allowance for this demo, so no new search was made. Saved examples, shared links and recent searches still open.' },
-  rate_limited: { title: 'Live search is paused.', body: 'Live search is busy right now. Try again in about a minute. Saved examples open instantly.' },
   error: { title: 'The search didn’t finish.', body: 'Try again in a moment.' },
 };
 
@@ -35,8 +33,9 @@ function idFromPath(): string | null {
   const m = location.pathname.match(/^\/r\/([^/]+)\/?$/);
   return m ? decodeURIComponent(m[1]) : null;
 }
-const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
-const squash = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, '');
+const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const norm = (s: string) => fold(s).replace(/[^\p{L}\p{N}]+/gu, '');
+const squash = (v: string) => fold(v).replace(/[^\p{L}\p{N}]/gu, '');
 // Receipts stored before `mention` existed: find the caption sentence that names the subject.
 function mentionOf(s: Source, subject = ''): Excerpt | null {
   const stored = (s as Source & { mention?: Excerpt | null }).mention;
@@ -95,7 +94,7 @@ export default function App() {
   const [cases, setCases] = useState<R[]>([]);
   const [casesErr, setCasesErr] = useState('');
   const [q, setQ] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [searchingFor, setSearchingFor] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<R | null>(null);
   const [printKey, setPrintKey] = useState(0);
   const [slip, setSlip] = useState<Slip | null>(null);
@@ -105,6 +104,18 @@ export default function App() {
   const resultRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const firstLoad = useRef(true);
+  const requestIdRef = useRef(0);
+  const pendingRef = useRef<{ id: number; key: string; controller: AbortController; timer: number } | null>(null);
+
+  const stopPendingSearch = useCallback(() => {
+    const pending = pendingRef.current;
+    if (!pending) return;
+    pendingRef.current = null;
+    clearTimeout(pending.timer);
+    pending.controller.abort();
+    requestIdRef.current += 1;
+    setSearchingFor(null);
+  }, []);
 
   const show = useCallback((r: R, push: boolean) => {
     setReceipt(r);
@@ -131,6 +142,7 @@ export default function App() {
   }, [printKey, slip]);
 
   const loadFromPath = useCallback(async () => {
+    stopPendingSearch();
     const id = idFromPath();
     if (!id) {
       setReceipt(null);
@@ -140,15 +152,17 @@ export default function App() {
     }
     try {
       const r = await fetchReceipt(id);
+      if (idFromPath() !== id) return;
       if (r) show(r as R, false);
       else {
         setReceipt(null);
         setSlip({ title: 'We couldn’t find that result.', body: 'The link may be mistyped. Try an example or search again.', examples: true });
       }
     } catch {
+      if (idFromPath() !== id) return;
       setSlip({ title: 'Could not open that result.', body: 'Try again in a moment.' });
     }
-  }, [show]);
+  }, [show, stopPendingSearch]);
 
   useEffect(() => {
     fetchCases().then((c) => setCases((c as R[]).slice().sort(byOrder))).catch(() => setCasesErr('Examples didn’t load. Refresh to try again.'));
@@ -158,7 +172,18 @@ export default function App() {
     return () => removeEventListener('popstate', onPop);
   }, [loadFromPath]);
 
+  useEffect(() => () => {
+    const pending = pendingRef.current;
+    if (pending) {
+      clearTimeout(pending.timer);
+      pending.controller.abort();
+      pendingRef.current = null;
+    }
+    requestIdRef.current += 1;
+  }, []);
+
   function openCase(c: R) {
+    stopPendingSearch();
     setNote('Saved example. Opens instantly, no new search.');
     setGuide(false);
     show(c, true);
@@ -194,32 +219,76 @@ export default function App() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const input = q.trim();
-    if (!input || busy) return;
-    setNote('');
+    if (!input) return;
     const saved = findSaved(input);
     if (saved) {
+      stopPendingSearch();
       openCase(saved);
       return;
     }
-    setBusy(true);
+    const key = norm(input);
+    const active = pendingRef.current;
+    if (active?.key === key) return;
+    if (active) stopPendingSearch();
+    const requestId = ++requestIdRef.current;
+    const controller = new AbortController();
+    const pending = { id: requestId, key, controller, timer: 0 };
+    pendingRef.current = pending;
+    pending.timer = window.setTimeout(() => {
+      if (pendingRef.current?.id !== requestId) return;
+      pendingRef.current = null;
+      requestIdRef.current += 1;
+      controller.abort();
+      setSearchingFor(null);
+      setSlip({
+        title: 'The search took too long.',
+        body: 'Try again in a moment.',
+        examples: true,
+        links: cases.map(({ id, subject }) => ({ id, subject })),
+      });
+    }, 30_000);
+    setSearchingFor(input);
+    setReceipt(null);
     setSlip(null);
-    const res = await postCheck(input);
-    setBusy(false);
-    if (res.status === 'ok') {
-      const r = res.receipt as R;
-      setNote(r.mode === 'saved' ? 'Saved example. Opens instantly, no new search.' : res.creditsSpent ? 'Live search, just now.' : 'Searched recently. Showing that result.');
-      show(r, true);
-      return;
+    setNote('');
+    setDrill(null);
+    document.title = HOME_TITLE;
+    if (location.pathname !== '/') history.pushState({}, '', '/');
+    try {
+      const res = await postCheck(input, controller.signal);
+      if (requestIdRef.current !== requestId) return;
+      clearTimeout(pending.timer);
+      if (pendingRef.current?.id === requestId) pendingRef.current = null;
+      setSearchingFor(null);
+      if (res.status === 'ok') {
+        const r = res.receipt as R;
+        setNote(r.mode === 'saved' ? 'Saved example. Opens instantly, no new search.' : 'Search complete.');
+        show(r, true);
+        return;
+      }
+      if (res.status === 'locked') {
+        setSlip({ title: 'Live search is paused right now.', body: 'The saved examples below still open.', examples: true, links: res.saved });
+        return;
+      }
+      const s = SLIP[res.status] ?? SLIP.error;
+      setSlip({ title: s.title, body: res.message || s.body || '', examples: true, links: 'saved' in res ? res.saved : undefined });
+    } catch {
+      if (requestIdRef.current !== requestId) return;
+      clearTimeout(pending.timer);
+      if (pendingRef.current?.id === requestId) pendingRef.current = null;
+      setSearchingFor(null);
+      if (controller.signal.aborted) return;
+      setSlip({
+        title: 'The search didn’t finish.',
+        body: 'Try again in a moment.',
+        examples: true,
+        links: cases.map(({ id, subject }) => ({ id, subject })),
+      });
     }
-    if (res.status === 'locked') {
-      setSlip({ title: 'Live search is paused right now.', body: 'The saved examples below still open.', examples: true, links: res.saved });
-      return;
-    }
-    const s = SLIP[res.status] ?? SLIP.error;
-    setSlip({ title: s.title, body: res.message || s.body || '', examples: true, links: 'saved' in res ? res.saved : undefined });
   }
 
   function goHome() {
+    stopPendingSearch();
     if (location.pathname !== '/') history.pushState({}, '', '/');
     setReceipt(null);
     setSlip(null);
@@ -250,7 +319,7 @@ export default function App() {
         <section className="intro">
           <h1 className="h1">Check a place, product or offer before you spend.</h1>
           <p className="lede">Search a name or paste a reel. Compare what creators say, spot conditions and open the original videos.</p>
-          <form className="ask" onSubmit={submit} aria-busy={busy} role="search">
+          <form className="ask" onSubmit={submit} aria-busy={Boolean(searchingFor)} role="search">
             <label htmlFor="q" className="sr">Search a name or paste a reel link</label>
             <div className="ask-row">
               <input
@@ -263,10 +332,20 @@ export default function App() {
                 autoComplete="off"
                 enterKeyHint="search"
               />
-              <button type="submit" className="cta" disabled={busy || !q.trim()}>
-                {busy ? 'Searching…' : 'Search videos'}
+              <button type="submit" className="cta" disabled={!q.trim()}>
+                Search videos
               </button>
             </div>
+            {searchingFor && (
+              <p className="searching mono" role="status" aria-live="polite">
+                Searching videos for “{searchingFor}”
+                <span className="dots" aria-hidden="true">
+                  <span>.</span><span>.</span><span>.</span>
+                </span>
+                {' '}
+                <button type="button" className="link-btn" onClick={stopPendingSearch}>Cancel</button>
+              </p>
+            )}
           </form>
           <Steps />
         </section>
@@ -506,12 +585,6 @@ function ReceiptView({ r, onDrill, onNew, onHome }: { r: R; onDrill: (d: Drill) 
         <p className="r-subject"><span className="mono small">{r.subject}</span>{question ?? r.subject}</p>
       </header>
 
-      {r.limited && (
-        <p className="thin mono limited-note">
-          Quick search: live search is almost out of credits, so this checked the newest {r.limited.clips} video captions only. Speech, on-screen text and hashtags weren&apos;t searched, and no spoken quotes were read.
-        </p>
-      )}
-
       {glance.length > 0 && (
         <section className="glance" aria-labelledby="glance-h">
           <h3 id="glance-h" className="glance-h mono">At a glance</h3>
@@ -531,9 +604,7 @@ function ReceiptView({ r, onDrill, onNew, onHome }: { r: R; onDrill: (d: Drill) 
       {r.mode === 'live' && r.sources.length < 3 && (
         <p className="thin mono">
           Only {plural(r.sources.length, 'video')} matched.
-          {r.limited
-            ? ' Try the exact name as written, or the official account.'
-            : <>{r.searched ? ` We searched captions, speech, on-screen text and ${r.searched.hashtags.join(', ')} for “${r.searched.terms.join(', ')}”.` : ''} Try the exact name as written, or the official account.</>}
+          {r.searched ? ` We searched captions, speech, on-screen text and ${r.searched.hashtags.join(', ')} for “${r.searched.terms.join(', ')}”.` : ''} Try the exact name as written, or the official account.
         </p>
       )}
 
@@ -564,8 +635,8 @@ function ReceiptView({ r, onDrill, onNew, onHome }: { r: R; onDrill: (d: Drill) 
         <>
           <Rule />
           <section className="official">
-            <p className="take-kicker mono">Official event details · not from videos</p>
-            <p className="official-d">The organisers’ listing gives entry, dates and location. Everything else on this page comes from creators’ videos.</p>
+            <p className="take-kicker mono">{r.officialLink.kicker ?? 'Official event details · not from videos'}</p>
+            <p className="official-d">{r.officialLink.note ?? 'The organisers’ listing gives entry, dates and location. Everything else on this page comes from creators’ videos.'}</p>
             <a className="btn-line official-a" href={r.officialLink.url} target="_blank" rel="noopener noreferrer">{r.officialLink.label} ↗</a>
           </section>
         </>
@@ -575,7 +646,7 @@ function ReceiptView({ r, onDrill, onNew, onHome }: { r: R; onDrill: (d: Drill) 
       <h3 className="r-h">The videos</h3>
       <p className="r-count mono">
         {r.counts.totalMatches.toLocaleString('en')} matching {r.counts.totalMatches === 1 ? 'clip' : 'clips'} found · {r.counts.sources} shown from {plural(creatorCount(r), 'creator')}
-        {typeof quoted === 'number' ? ` · ${quoted} read for spoken quotes` : ''}
+        {typeof quoted === 'number' ? ` · ${quoted} read for quotes` : ''}
       </p>
       <ol className="sources">
         {(r.sources as S[]).map((s) => {
@@ -599,10 +670,9 @@ function ReceiptView({ r, onDrill, onNew, onHome }: { r: R; onDrill: (d: Drill) 
       <details className="coverage mono">
         <summary>What we searched · {r.counts.platforms.map((p) => PLATFORM[p]).join(', ')}</summary>
         <dl className="r-counts">
-          {r.limited && <div><dt>Search type</dt><dd>Captions only, newest {r.limited.clips}</dd></div>}
           <div><dt>Matching clips found</dt><dd>{r.counts.totalMatches.toLocaleString('en')}</dd></div>
           <div><dt>Shown here</dt><dd>{r.counts.sources}</dd></div>
-          {typeof quoted === 'number' && <div><dt>Read for spoken quotes</dt><dd>{quoted}</dd></div>}
+          {typeof quoted === 'number' && <div><dt>Read for quotes</dt><dd>{quoted}</dd></div>}
           <div><dt>Reposts removed</dt><dd>{r.counts.reuploadsRemoved}</dd></div>
           <div><dt>Missing views or date, left out</dt><dd>{r.counts.incompleteExcluded}</dd></div>
         </dl>

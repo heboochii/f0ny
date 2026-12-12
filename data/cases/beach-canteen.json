@@ -14,7 +14,7 @@
     "reuploadsRemoved": 6,
     "incompleteExcluded": 0,
     "totalMatches": 54,
-    "quoted": 4,
+    "quoted": 2,
     "relevanceExcluded": 0
   },
   "sources": [
@@ -84,6 +84,7 @@
       "disclosed": false,
       "matchedOn": [
         "caption",
+        "mention",
         "onScreenText"
       ],
       "mention": {
@@ -513,7 +514,7 @@
     "Searched captions for “beach canteen” in any word order, the Arabic كانتين الشاطئ, #beachcanteen, #beachcanteen2026, #beachcanteendubai, the @beachcanteenofficial account, and speech and on-screen text. Videos only.",
     "Every clip here was posted between 30 Nov and 11 Dec 2026, so all are about the 2026 edition (10–27 Dec).",
     "Older editions: none of the 12 most-viewed matches posted before mid-November 2026 was about Beach Canteen, so none are shown.",
-    "Spoken words were read for 4 videos. The rest are quoted from their captions."
+    "Speech or on-screen text was available for 2 of the videos shown. The rest are quoted from their captions."
   ],
   "creditsSpent": 202,
   "takeaways": [
