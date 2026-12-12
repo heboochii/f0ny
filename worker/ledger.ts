@@ -14,17 +14,34 @@ export class Ledger extends DurableObject<LedgerEnv> {
     sql.exec('CREATE TABLE IF NOT EXISTS receipts (id TEXT PRIMARY KEY, json TEXT NOT NULL)');
   }
 
-  async reserve(worst: number, owner: boolean, now = Date.now()): Promise<{ id: string | null; reason: 'budget' | 'minute' | 'day' | null }> {
+  async reserve(
+    worst: number,
+    owner: boolean,
+    now = Date.now(),
+    fallbackWorst?: number,
+  ): Promise<{ id: string | null; reason: 'budget' | 'minute' | 'day' | null; worst: number }> {
     try {
       return this.ctx.storage.transactionSync(() => {
-        if (!Number.isSafeInteger(worst) || worst < 0) return { id: null, reason: 'budget' as const };
+        if (!Number.isSafeInteger(worst) || worst < 0) return { id: null, reason: 'budget' as const, worst: 0 };
         const sql = this.ctx.storage.sql;
         const cap = Number(this.env.APP_CREDIT_CAP);
-        if (!Number.isFinite(cap) || cap < 0) return { id: null, reason: 'budget' as const };
+        if (!Number.isFinite(cap) || cap < 0) return { id: null, reason: 'budget' as const, worst: 0 };
         const reservedRow = sql.exec<{ total: number }>('SELECT COALESCE(SUM(worst), 0) AS total FROM reservations').toArray()[0];
         const spent = this.counter('spent');
         const reserved = Number(reservedRow?.total ?? 0);
-        if (spent + reserved + worst > cap) return { id: null, reason: 'budget' as const };
+        let reservedWorst = worst;
+        if (spent + reserved + worst > cap) {
+          if (
+            typeof fallbackWorst !== 'number' ||
+            !Number.isSafeInteger(fallbackWorst) ||
+            fallbackWorst <= 0 ||
+            fallbackWorst >= worst ||
+            spent + reserved + fallbackWorst > cap
+          ) {
+            return { id: null, reason: 'budget' as const, worst: 0 };
+          }
+          reservedWorst = fallbackWorst;
+        }
 
         const minute = Math.floor(now / 60_000);
         const day = Math.floor(now / 86_400_000);
@@ -34,17 +51,17 @@ export class Ledger extends DurableObject<LedgerEnv> {
         const dayKey = `day:${day}`;
         const publicMinuteCount = this.counter(minuteKey);
         const checksToday = this.counter(dayKey);
-        if (!owner && publicMinuteCount >= 4) return { id: null, reason: 'minute' as const };
-        if (checksToday >= 30) return { id: null, reason: 'day' as const };
+        if (!owner && publicMinuteCount >= 4) return { id: null, reason: 'minute' as const, worst: 0 };
+        if (checksToday >= 30) return { id: null, reason: 'day' as const, worst: 0 };
 
         const id = this.randomId();
-        sql.exec('INSERT INTO reservations (id, worst) VALUES (?, ?)', id, worst);
+        sql.exec('INSERT INTO reservations (id, worst) VALUES (?, ?)', id, reservedWorst);
         if (!owner) this.setCounter(minuteKey, publicMinuteCount + 1);
         this.setCounter(dayKey, checksToday + 1);
-        return { id, reason: null };
+        return { id, reason: null, worst: reservedWorst };
       });
     } catch {
-      return { id: null, reason: 'budget' };
+      return { id: null, reason: 'budget', worst: 0 };
     }
   }
 

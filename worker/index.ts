@@ -2,7 +2,7 @@ import savedCaseIndex from '../data/cases/index.json';
 import type { Platform, Receipt } from '../shared/types';
 import { buildReceipt, extractSubject, isRelevantBasicResult, queryVariants, type QueryVariants } from './engine';
 import { Ledger } from './ledger';
-import { textSearchBody } from './search';
+import { FALLBACK_LIMIT, FALLBACK_WORST, fallbackSearchBody, textSearchBody } from './search';
 import { findSavedCase, findUpdatedSavedCase } from './saved-cases';
 
 export { Ledger };
@@ -181,7 +181,7 @@ function textNoMatchResponse(variants: QueryVariants, creditsSpent: number): Res
   });
 }
 
-async function handleCheck(request: Request, env: Env, ledger: DurableObjectStub<Ledger>): Promise<Response> {
+async function handleCheck(request: Request, env: Env): Promise<Response> {
   let body: { q?: unknown };
   try {
     body = await request.json() as { q?: unknown };
@@ -217,20 +217,27 @@ async function handleCheck(request: Request, env: Env, ledger: DurableObjectStub
   if (!platformRef) variants ??= queryVariants(subject);
 
   const cacheKey = await digest(platformRef ? normalizedInput(query, platformRef) : variants!.key);
+  let ledger: DurableObjectStub<Ledger>;
   try {
+    ledger = env.LEDGER.get(env.LEDGER.idFromName('global'));
     const cachedId = await ledger.cacheGet(cacheKey);
     if (cachedId) {
       const cached = await ledger.getReceipt(cachedId);
       if (cached) return json({ status: 'ok', receipt: JSON.parse(cached), creditsSpent: 0 });
     }
   } catch {
-    return receiptsResponse('error', 'The shared ledger is unavailable; no search was made.', 0);
+    return receiptsResponse(
+      'error',
+      'Live search is unavailable right now, so nothing was searched. Saved examples still open.',
+      0,
+      savedCases.map(({ id, subject: savedSubject }) => ({ id, subject: savedSubject })),
+    );
   }
 
   const worst = platformRef ? 26 : 96;
   let reservation: Awaited<ReturnType<typeof ledger.reserve>>;
   try {
-    reservation = await ledger.reserve(worst, unlocked);
+    reservation = await ledger.reserve(worst, unlocked, undefined, platformRef ? undefined : FALLBACK_WORST);
   } catch {
     return receiptsResponse(
       'error',
@@ -246,6 +253,7 @@ async function handleCheck(request: Request, env: Env, ledger: DurableObjectStub
         message: 'Live search is busy right now. Try again in about a minute. Saved examples open instantly.',
         retryAfterSeconds: 60,
         creditsSpent: 0,
+        saved: savedCases.map(({ id, subject: savedSubject }) => ({ id, subject: savedSubject })),
       });
     }
     if (reservation.reason === 'day') {
@@ -253,18 +261,55 @@ async function handleCheck(request: Request, env: Env, ledger: DurableObjectStub
         'rate_limited',
         'Live search has reached today’s limit. It reopens at 04:00 Dubai time (midnight UTC). Saved examples and shared links still work.',
         0,
+        savedCases.map(({ id, subject: savedSubject }) => ({ id, subject: savedSubject })),
       );
     }
     return receiptsResponse(
       'budget_exhausted',
-      'Live search has used its full allowance for this demo. Saved examples, shared links and recent searches still open.',
+      'Live search has used its full allowance for this demo, so no new search was made. Saved examples, shared links and recent searches still open.',
       0,
       savedCases.map(({ id, subject: savedSubject }) => ({ id, subject: savedSubject })),
     );
   }
 
+  const reservedWorst = reservation.worst;
   let actual = 0;
   try {
+    if (!platformRef && reservedWorst === FALLBACK_WORST) {
+      const fallbackResult = await orianeSearch(env, fallbackSearchBody(variants!));
+      actual += fallbackResult.cost;
+      const matches = fallbackResult.response.data?.results ?? [];
+      const totalMatches = fallbackResult.response.metadata?.pagination?.totalCount ?? matches.length;
+      const relevantMatches = matches.filter((item) => isRelevantBasicResult(item, variants!));
+      if (!relevantMatches.length) {
+        await ledger.settle(reservation.id, actual);
+        return json({
+          status: 'no_match',
+          message: `Quick search only: live search is almost out of credits, so we checked the newest ${FALLBACK_LIMIT} video captions for "${variants!.core}". Nothing matched. Speech, on-screen text and hashtags weren't searched. Try a saved example.`,
+          creditsSpent: actual,
+          searched: { terms: [variants!.core], hashtags: [] },
+          saved: savedCases.map(({ id, subject: savedSubject }) => ({ id, subject: savedSubject })),
+        });
+      }
+
+      const receipt = buildReceipt({
+        id: randomId(),
+        query,
+        subject,
+        mode: 'live',
+        results: [],
+        basicResults: matches,
+        totalMatches,
+        creditsSpent: actual,
+      });
+      receipt.searched = { terms: [variants!.core], hashtags: [] };
+      receipt.limited = { kind: 'captions', clips: FALLBACK_LIMIT };
+      await ledger.settle(reservation.id, actual);
+      await ledger.putReceipt(receipt.id, JSON.stringify(receipt));
+      await ledger.cachePut(cacheKey, receipt.id);
+      return json({ status: 'ok', receipt, creditsSpent: actual });
+    }
+
     let basic: OrianeResult;
     if (platformRef) {
       const firstResult = await orianeSearch(env, {
@@ -360,7 +405,7 @@ async function handleCheck(request: Request, env: Env, ledger: DurableObjectStub
     return json({ status: 'ok', receipt, creditsSpent: actual });
   } catch (error) {
     const knownCost = error instanceof OrianeRequestError ? error.cost : null;
-    const settled = knownCost === null ? worst : actual + knownCost;
+    const settled = knownCost === null ? reservedWorst : actual + knownCost;
     await ledger.settle(reservation.id, settled);
     return receiptsResponse('error', knownCost === null
       ? 'The search failed; its full reserved cost has been counted. No retry was made.'
@@ -372,7 +417,6 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/')) {
-      const ledger = env.LEDGER.get(env.LEDGER.idFromName('global'));
       if (request.method === 'GET' && url.pathname === '/api/health') return json({ ok: true, creditsSpent: 0 });
       if (request.method === 'GET' && url.pathname === '/api/cases') return json({ cases: savedCases, creditsSpent: 0 }, 200, cacheHeaders);
       if (request.method === 'GET' && url.pathname.startsWith('/api/receipt/')) {
@@ -380,6 +424,7 @@ export default {
         const saved = savedCases.find((item) => item.id === id);
         if (saved) return json({ receipt: saved, creditsSpent: 0 }, 200, cacheHeaders);
         try {
+          const ledger = env.LEDGER.get(env.LEDGER.idFromName('global'));
           const receipt = await ledger.getReceipt(id);
           if (!receipt) return json({ status: 'not_found', message: 'Receipt not found.', creditsSpent: 0 }, 404);
           const parsed = JSON.parse(receipt) as Receipt;
@@ -393,12 +438,13 @@ export default {
         const unlock = request.headers.get('x-f0ny-unlock') ?? '';
         if (!env.OWNER_UNLOCK || !constantTimeEqual(unlock, env.OWNER_UNLOCK)) return json({ error: 'Locked', creditsSpent: 0 }, 403);
         try {
+          const ledger = env.LEDGER.get(env.LEDGER.idFromName('global'));
           return json({ ...(await ledger.state()), creditsSpent: 0 }, 200, { 'cache-control': 'no-store' });
         } catch {
           return json({ error: 'Budget unavailable', creditsSpent: 0 }, 503);
         }
       }
-      if (request.method === 'POST' && url.pathname === '/api/check') return handleCheck(request, env, ledger);
+      if (request.method === 'POST' && url.pathname === '/api/check') return handleCheck(request, env);
       return json({ error: 'Not found', creditsSpent: 0 }, 404);
     }
     return env.ASSETS.fetch(request);

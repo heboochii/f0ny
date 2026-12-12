@@ -4,7 +4,7 @@ import { fetchCases, fetchReceipt, postCheck } from './api';
 import { FIELD, PLATFORM, fmtDate, fmtStamp, fmtViews } from './format';
 
 type Drill = { kicker: string; title: string; detail?: string | null; code?: string | null; excerpts: Excerpt[]; sourceIds: string[]; highlight: string[] };
-type Slip = { title: string; body: string; examples?: boolean };
+type Slip = { title: string; body: string; examples?: boolean; links?: { id: string; subject: string }[] };
 type R = Receipt & { updated?: { id: string; subject: string; question?: string } | null; aliases?: string[]; searched?: { terms: string[]; hashtags: string[] } | null; officialLink?: { label: string; url: string } | null; counts: Receipt['counts'] & { quoted?: number } };
 type S = Source & { label?: string | null };
 
@@ -23,8 +23,8 @@ const SLIP: Record<string, { title: string; body?: string }> = {
   no_match: { title: 'No videos matched.' },
   unsupported_url: { title: 'We can’t read that link.' },
   need_subject: { title: 'Add a name.' },
-  budget_exhausted: { title: 'Live search is paused.', body: 'Live search has used its full allowance for this demo. Saved examples, shared links and recent searches still open.' },
-  rate_limited: { title: 'Live search is paused.', body: 'Try again in about a minute. Saved examples open instantly.' },
+  budget_exhausted: { title: 'Live search is paused.', body: 'Live search has used its full allowance for this demo, so no new search was made. Saved examples, shared links and recent searches still open.' },
+  rate_limited: { title: 'Live search is paused.', body: 'Live search is busy right now. Try again in about a minute. Saved examples open instantly.' },
   error: { title: 'The search didn’t finish.', body: 'Try again in a moment.' },
 };
 
@@ -164,6 +164,12 @@ export default function App() {
     show(c, true);
   }
 
+  async function openSavedCase(id: string) {
+    const saved = cases.find((c) => c.id === id) ?? await fetchReceipt(id).catch(() => null);
+    if (saved) openCase(saved as R);
+    else location.assign(receiptPath(id));
+  }
+
   async function openUpdated(id: string) {
     const c = cases.find((x) => x.id === id) ?? ((await fetchReceipt(id).catch(() => null)) as R | null);
     if (c) {
@@ -206,11 +212,11 @@ export default function App() {
       return;
     }
     if (res.status === 'locked') {
-      setSlip({ title: 'Live search is paused right now.', body: 'The saved examples below still open.', examples: true });
+      setSlip({ title: 'Live search is paused right now.', body: 'The saved examples below still open.', examples: true, links: res.saved });
       return;
     }
     const s = SLIP[res.status] ?? SLIP.error;
-    setSlip({ title: s.title, body: res.message || s.body || '', examples: true });
+    setSlip({ title: s.title, body: res.message || s.body || '', examples: true, links: 'saved' in res ? res.saved : undefined });
   }
 
   function goHome() {
@@ -274,7 +280,7 @@ export default function App() {
             </nav>
             {note && <p className="note mono">{note}</p>}
             <div className="slot" aria-hidden="true"><span /></div>
-            {slip && <SlipView slip={slip} />}
+            {slip && <SlipView slip={slip} cases={cases} onOpenCase={openSavedCase} />}
             {receipt?.updated && receipt.updated.id !== receipt.id && (
               <div className="updated paper" role="note">
                 <p className="take-kicker mono">Older search · {fmtDate(receipt.createdAt)}</p>
@@ -406,12 +412,35 @@ function Thumb({ s, className }: { s: Source; className: string }) {
   );
 }
 
-function SlipView({ slip }: { slip: Slip }) {
+function SlipView({ slip, cases, onOpenCase }: { slip: Slip; cases: R[]; onOpenCase: (id: string) => void }) {
   return (
     <div className="paper slip print" role="status">
       <p className="slip-title">{slip.title}</p>
       <p className="mono">{slip.body}</p>
-      {slip.examples && <p className="mono small">Or try a saved example below.</p>}
+      {slip.links?.length ? (
+        <ul className="slip-saved mono small">
+          {slip.links.map((link) => {
+            const saved = cases.find((c) => c.id === link.id);
+            const label = saved ? questionOf(saved) : EXAMPLE_Q[link.id] ?? `What are creators saying about ${link.subject}?`;
+            return (
+              <li key={link.id}>
+                <a href={receiptPath(link.id)} onClick={(event) => {
+                  if (
+                    event.button === 0 &&
+                    !event.metaKey &&
+                    !event.ctrlKey &&
+                    !event.shiftKey &&
+                    !event.altKey
+                  ) {
+                    event.preventDefault();
+                    onOpenCase(link.id);
+                  }
+                }}>{label}</a>
+              </li>
+            );
+          })}
+        </ul>
+      ) : slip.examples && <p className="mono small">Or try a saved example below.</p>}
     </div>
   );
 }
@@ -477,6 +506,12 @@ function ReceiptView({ r, onDrill, onNew, onHome }: { r: R; onDrill: (d: Drill) 
         <p className="r-subject"><span className="mono small">{r.subject}</span>{question ?? r.subject}</p>
       </header>
 
+      {r.limited && (
+        <p className="thin mono limited-note">
+          Quick search: live search is almost out of credits, so this checked the newest {r.limited.clips} video captions only. Speech, on-screen text and hashtags weren&apos;t searched, and no spoken quotes were read.
+        </p>
+      )}
+
       {glance.length > 0 && (
         <section className="glance" aria-labelledby="glance-h">
           <h3 id="glance-h" className="glance-h mono">At a glance</h3>
@@ -493,10 +528,12 @@ function ReceiptView({ r, onDrill, onNew, onHome }: { r: R; onDrill: (d: Drill) 
         </section>
       )}
 
-      {r.mode === 'live' && r.sources.length < 3 && (
+      {r.mode === 'live' && (r.sources.length < 3 || Boolean(r.limited)) && (
         <p className="thin mono">
           Only {plural(r.sources.length, 'video')} matched.
-          {r.searched ? ` We searched captions, speech, on-screen text and ${r.searched.hashtags.join(', ')} for “${r.searched.terms.join(', ')}”.` : ''} Try the exact name as written, or the official account.
+          {r.limited
+            ? ' Try the exact name as written, or the official account.'
+            : <>{r.searched ? ` We searched captions, speech, on-screen text and ${r.searched.hashtags.join(', ')} for “${r.searched.terms.join(', ')}”.` : ''} Try the exact name as written, or the official account.</>}
         </p>
       )}
 
@@ -562,6 +599,7 @@ function ReceiptView({ r, onDrill, onNew, onHome }: { r: R; onDrill: (d: Drill) 
       <details className="coverage mono">
         <summary>What we searched · {r.counts.platforms.map((p) => PLATFORM[p]).join(', ')}</summary>
         <dl className="r-counts">
+          {r.limited && <div><dt>Search type</dt><dd>Captions only, newest {r.limited.clips}</dd></div>}
           <div><dt>Matching clips found</dt><dd>{r.counts.totalMatches.toLocaleString('en')}</dd></div>
           <div><dt>Shown here</dt><dd>{r.counts.sources}</dd></div>
           {typeof quoted === 'number' && <div><dt>Read for spoken quotes</dt><dd>{quoted}</dd></div>}

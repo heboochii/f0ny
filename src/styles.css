@@ -112,7 +112,8 @@ img { display: block; max-width: 100%; }
 }
 
 .slip-title { font-weight: 800; font-size: 28px; letter-spacing: -.04em; margin: 0 0 6px; }
-.slip-saved { margin-top: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.slip-saved { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.slip-saved a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 /* receipt */
 .receipt { font-size: 14px; }
